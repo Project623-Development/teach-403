@@ -24,6 +24,35 @@
     id:slug(genre)+'-'+slug(name),name,style:genre,category,level,libraryLevel:level,review:'draft',
     tutorial:{url:'https://www.youtube.com/watch?v='+video+(start?'&t='+start:''),publisher:'YouTube'}
   }))]));
+  const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+  const levels = [0,1,1,2,3,4,5,5];
+  const sources = {
+    Ballet:[['American Ballet Theatre: Ballet Dictionary','https://www.abt.org/explore/learn/ballet-dictionary/']],
+    Jazz:[['Yale Teachers Institute: Dance terminology','https://teachersinstitute.yale.edu/curriculum/units/1985/2/85.02.04.x.html'],['Chino Valley Unified School District: Jazz vocabulary','https://www.chino.k12.ca.us/cms/lib/CA01902308/Centricity/Domain/1797/JazzVocabulary_Fall2016.pdf']],
+    Lyrical:[['Dance Teacher Web: Lyrical terminology','https://www.danceteacherweb.com/dance-dictionary/lyrical/'],['American Ballet Theatre: Shared classical vocabulary','https://www.abt.org/explore/learn/ballet-dictionary/']],
+    Modern:[['Ailey II study guide: Modern dance, Graham and Horton','https://schaefercenter.appstate.edu/wp-content/uploads/2024/09/20241004-Ailey-II-Study-Guide.pdf'],['Merce Cunningham Trust: Technique','https://www.mercecunningham.org/the-work/cunningham-technique/']],
+    Contemporary:[['Tanzhaus Zürich: Dance glossary','https://www.tanzhaus-zuerich.ch/en/tools/glossary/'],['Dance Teacher Web: Contemporary vocabulary','https://www.danceteacherweb.com/dance-dictionary/contemporary/']],
+    Tap:[['ISTD Tap Dance syllabus outline','https://www.istd.org/documents/tap-dance-syllabus-outline/tap-syllabus-outline-july-2024.pdf'],['El Camino College: Tap dance course vocabulary','https://www.elcamino.edu/academic-senate/college-curriculum-committee/course-outlines-of-record/ame/docs/DANC%20161%20COR.pdf']],
+    'Hip-Hop':[]
+  };
+  const additionalVideos = {
+    'tap-cramproll':{url:'https://www.youtube.com/watch?v=9BIV6kE_Db0',publisher:'Beginner Dance Tutorials'},
+    'tap-cramprolltimestep':{url:'https://www.youtube.com/watch?v=VqK3J5-khIQ',publisher:'Janine’s Tap Dance Studio'}
+  };
+  for (const [genre,groups] of Object.entries(window.TEACH_EXPANSION || {})) {
+    const items=catalogs[genre] || (catalogs[genre]=[]);
+    const seen=new Set(items.map(m=>normalize(m.name)));
+    for(const [libraryLevel,category,terms] of groups)for(const name of terms.split('|')){
+      const key=normalize(name);if(!key||seen.has(key))continue;seen.add(key);
+      const id=slug(genre)+'-'+slug(name);
+      const tutorial=additionalVideos[slug(genre)+'-'+key];
+      items.push({id,name,style:genre,category,level:levels[libraryLevel],libraryLevel,review:'draft',
+        ...(tutorial?{tutorial}:{}),
+        description:category==='Advanced pointe (teacher clearance)'?'Pointe work requires an instructor’s individual readiness assessment.':genre==='Lyrical'&&category.startsWith('Shared')?'Shared classical or jazz technique adapted to lyrical performance.':undefined
+      });
+    }
+  }
+  window.TEACH_LIBRARY_REFERENCES=sources;
   catalogs['Hip-Hop']=window.CREW_MOVEMENTS||[];
   window.TEACH_CATALOGS=catalogs;
   window.TEACH_MOVEMENTS=catalogs[window.TEACH_GENRE]||catalogs.Ballet;

@@ -51,7 +51,7 @@
       const search = new URL("https://www.youtube.com/results");
       search.searchParams.set("search_query", move.name + " " + move.style + " dance tutorial");
       practiceLink.href = search.href;
-      practiceLink.textContent = "Find video tutorials for " + move.name;
+      practiceLink.textContent = "Find external video tutorials (not yet reviewed) for " + move.name;
       practiceLink.hidden = false;
     }
     $("closePractice").textContent = fromLesson ? "Back to lesson" : "Back to library";
@@ -115,7 +115,7 @@
     if (document.hidden || !camera.open || start.disabled) return;
     clearClip();
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      status.textContent = "Recording isn’t available in this browser. Try opening CREW in Safari or another browser that supports camera recording.";
+      status.textContent = "Recording isn’t available in this browser. Try opening TEACH 403 in Safari or another browser that supports camera recording.";
       return;
     }
     const request = ++take;
