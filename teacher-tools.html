@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEACH 403 Teaching Tools</title>
+<link rel="stylesheet" href="crew.css">
+<style>
+textarea {box-sizing:border-box;width:100%;padding:12px;border-radius:9px;font:inherit}
+article p {white-space:pre-wrap;overflow-wrap:anywhere}
+a {color:var(--accent)}
+.culture-story {background:#222;border-radius:12px;margin:10px 0;padding:14px}
+.culture-story > summary {font-size:1.2rem;font-weight:700;cursor:pointer}
+.culture-story .story-context {color:#ccc}
+.story-controls {display:flex;gap:8px;flex-wrap:wrap}
+.story-controls button {width:auto;min-height:44px}
+.culture-story li {margin-bottom:.5rem}
+#style-history .history-select {border:1px solid var(--accent);border-radius:12px;padding:14px;background:#181818}
+#style-history .history-select label {margin:0 0 8px;font-weight:700;color:var(--accent)}
+#historyStyle {background:#242424;color:#fff;border:1px solid var(--accent);min-height:48px}
+#historyContent article {border:1px solid var(--accent);padding:16px;margin:12px 0}
+#historyContent h3,#historyContent h4 {color:var(--accent);margin:12px 0 6px}
+#historyContent p {line-height:1.55;margin:8px 0}
+#historyContent small {display:block;color:#ccc;line-height:1.45}
+#historyContent .culture-kicker {font-size:.75rem;text-transform:uppercase;font-weight:700;color:var(--accent);letter-spacing:.05em}
+#historyContent li {margin:.55rem 0;overflow-wrap:anywhere}
+ .music-filters {border:1px solid var(--accent);padding:14px;border-radius:12px;background:#181818;margin:12px 0}
+.music-filters h2 {margin:0 0 10px;color:var(--accent);font-size:1.3rem}
+.music-filters label {margin:10px 0}
+.music-clean {display:flex;align-items:center;gap:8px;line-height:1.4}
+.music-clean input {width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.music-style-group {border:1px solid var(--accent);padding:12px;border-radius:12px;margin:10px 0;background:#151515}
+.music-style-group summary, #tool-content+details summary {font-weight:700;color:var(--accent);cursor:pointer;padding:8px 0;min-height:24px}
+.music-rec-card h3 {margin:0;color:var(--accent)}
+.music-rec-card p {margin:8px 0}
+.music-links {display:flex;flex-wrap:wrap;gap:14px;padding:10px 0}
+.music-save {border:1px solid var(--accent);background:#171717;color:#fff;min-height:44px}
+</style>
+<script src="preview-theme.js" defer></script><script src="genres.js"></script><script src="genre-history.js"></script>
+<script src="music-recommendations.js" defer></script>
+<script src="teacher-tools.js" defer></script>
+<script src="culture-stories.js" defer></script>
+<script src="style-history.js" defer></script>
+
+<link rel="icon" type="image/png" sizes="192x192" href="teach-403-icon-192.png">
+<link rel="manifest" href="crew.webmanifest">
+<meta name="apple-mobile-web-app-title" content="TEACH 403">
+<script src="dictation.js" defer></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png"><link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<header class="workspace"><a class="welcome-link" data-genre-link href="dashboard.html">Back to dashboard</a><h1 id="tool-title">Teaching Tools</h1><label>Dance genre<select data-genre-picker></select></label></header>
+<main>
+<form id="tool-form" hidden></form>
+<p id="tool-status" role="status"></p>
+<section id="tool-content" aria-label="Tool results"></section>
+</main>
+</body>
+</html>

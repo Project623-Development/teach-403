@@ -1,0 +1,27 @@
+body{font:16px system-ui;background:#111;color:#fff;max-width:650px;margin:auto;padding:22px}h1{color:#f4c451;font-size:44px;margin-bottom:0}label{display:block;margin:14px 0}select,input,button{box-sizing:border-box;width:100%;padding:12px;border-radius:9px;font:inherit}button{background:#f4c451;color:#111;font-weight:bold;border:0;margin:8px 0}article{background:#222;padding:14px;border-radius:12px;margin:10px 0}small{color:#ccc}:root{--accent:#f4c451;--shine:#fff2ad;--deep:#92600b}body{background:#080808}h1,header a{color:var(--accent)!important}button{background:var(--accent)}.brand{position:relative;border:3px solid var(--accent);border-radius:48%;padding:24px 8px 32px;box-shadow:0 0 20px var(--deep);background:radial-gradient(ellipse,#202020,#080808 72%)}.crown{font-size:64px;line-height:1;color:#f4c451}.crew,.number{display:block;font-weight:1000;font-style:italic;line-height:.9;letter-spacing:-.06em;font-size:clamp(65px,18vw,130px);background:linear-gradient(165deg,#fff,#777 45%,#fff 60%,#aaa);background-clip:text;-webkit-background-clip:text;color:transparent}.number{background-image:linear-gradient(160deg,var(--shine),var(--accent) 45%,var(--deep) 65%,var(--shine));}.brand-controls{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}.brand-controls button,.brand-controls select{width:auto;max-width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--accent);border-radius:24px;background:#111;color:white;font-size:13px;font-weight:bold}.brand p{font-size:clamp(12px,3vw,17px);font-weight:bold;font-style:italic}.brand hr{border:0;border-top:2px solid var(--accent);width:80%}html[data-theme=USA] .brand{background:linear-gradient(125deg,#122e65 0 30%,transparent 30%),repeating-linear-gradient(155deg,#421018 0 20px,#252525 20px 40px);border-color:#e7edf9}html[data-theme=USA] .number{background-image:linear-gradient(160deg,#fff,#e82b40 35%,#b51729 55%,#245dd0 80%,#fff)}.stars{display:none;color:white;letter-spacing:8px}html[data-theme=USA] .stars{display:block}dialog{background:#171717;color:white;border:1px solid var(--accent);border-radius:12px;max-width:85vw}dialog::backdrop{background:#000b}
+.preview-link,.welcome-link{color:var(--accent);display:inline-block;padding:12px 0}.preview-note{color:#eee;margin:0 0 1rem}.workspace h1{font-size:clamp(28px,7vw,44px)}
+
+.move-actions{display:flex;flex-wrap:wrap;gap:.5rem}.move-actions button{width:auto;flex:1 1 8rem;min-height:44px}dialog{width:min(33rem,85vw);box-sizing:border-box}dialog video{width:100%;max-height:48vh;background:#080808}.recording-bar{background:#ac1726;color:#fff;padding:.55rem .75rem;border-radius:.4rem;font-weight:700}[hidden]{display:none!important}
+
+#practiceDialog {width:min(54rem,94vw);max-width:94vw}
+.practice-screens {display:grid;gap:12px}
+.practice-screens section {min-width:0}
+.practice-screens h3 {margin:0 0 8px}
+#practiceDemoPlayer {display:block;width:100%;height:clamp(200px,28vh,290px);border:0;background:#080808}
+#practiceLive,#practicePreview {display:block;width:100%;height:clamp(120px,22vh,260px);object-fit:contain;background:#080808}
+#practiceLive {transform:scaleX(-1)}
+@media (min-width:650px) {
+  .with-camera .practice-screens {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #practiceLive,#practicePreview {height:clamp(200px,28vh,290px)}
+}
+
+.dictation-controls {display:flex;align-items:center;gap:.6rem;margin:-.45rem 0 .8rem}
+.dictation-controls button {width:auto;flex:none;min-height:44px;margin:0;padding:6px 12px;font-size:.875rem;color:#fff;background:#171717;border:1px solid var(--accent)}
+.dictation-controls {flex-wrap:wrap}
+.dictation-controls small {flex:1 1 9rem;overflow-wrap:anywhere}
+
+.lesson-section-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.lesson-timing {display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lesson-timing span {min-width:3.8rem;text-align:center}
+.lesson-timing button {width:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--accent);background:#171717;color:#fff;font-size:1.2rem}
+.lesson-timing button:disabled {opacity:.45}
