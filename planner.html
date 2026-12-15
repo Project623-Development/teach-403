@@ -29,7 +29,7 @@
 .movement-row.is-learned .movement-check{color:var(--accent)}
 </style>
 <script src="dictation.js" defer></script>
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png"><link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167x167.png"><link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152x152.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="teaching-20261215.css"></head>
 <body>
 <header class="workspace"><a class="welcome-link" data-genre-link href="dashboard.html">Back to dashboard</a><h1>Lesson Planner</h1><p class="preview-note">Demo only. Use sample information.</p><p id="routeStatus" role="status"></p></header>
 <main>
@@ -39,7 +39,7 @@
   <div id="savedPlanList"></div>
 </section>
 <button type="button" id="backToSaved" hidden>Back to saved plans</button>
-<section id="out" aria-live="polite"></section><button id="save" hidden>Save lesson on this device</button><button id="restore">Open saved lesson plans</button>
+<section id="out" aria-live="polite"></section><button id="assignLesson" type="button" hidden>Assign to Class</button><button id="save" hidden>Save lesson on this device</button><button id="restore">Open saved lesson plans</button>
 </main>
 <dialog id="practiceDialog" aria-labelledby="practiceTitle">
   <h2 id="practiceTitle"></h2>
@@ -69,38 +69,14 @@
 </dialog>
 <script src="move-practice-ballet-20261214.js"></script>
 <script src="ballet-methods-20261214.js"></script><script src="teach-navigation-20261214.js"></script><script src="movements.js"></script><script src="catalog-expansion-data-20261214.js"></script><script src="genre-movements-20261214.js"></script><script src="ballet-catalog-20261214.js"></script>
-<script>const $=id=>document.getElementById(id);let plan=null;const palettes={Gold:['#f4c451','#fff2ad','#92600b'],Yellow:['#f9ef19','#ffffbd','#807700'],Red:['#ff4055','#ffd0d0','#8c1020'],Blue:['#36a9ff','#d4f2ff','#124b9b'],Green:['#72e842','#d9ffbc','#246b18'],Purple:['#bd70ff','#efd6ff','#65249e'],Pink:['#ff59b9','#ffd1ee','#a31967'],Orange:['#ff8c24','#ffe0ae','#9b4100'],Platinum:['#c8ced8','#ffffff','#626b79'],USA:['#ef4055','#ffffff','#245dd0']};function applyTheme(t){if(!Object.hasOwn(palettes,t))t='Gold';document.documentElement.dataset.theme=t;['--accent','--shine','--deep'].forEach((v,i)=>document.documentElement.style.setProperty(v,palettes[t][i]));}let initial='Gold';try{initial=localStorage.getItem('teach623-theme')||'Gold'}catch(e){}applyTheme(initial);function setLessonSaved(saved) {
+<script src="class-schedule-20261215.js"></script><script src="lesson-videos-20261215.js"></script><script src="class-links-20261215.js"></script><script>const $=id=>document.getElementById(id);let plan=null;const palettes={Gold:['#f4c451','#fff2ad','#92600b'],Yellow:['#f9ef19','#ffffbd','#807700'],Red:['#ff4055','#ffd0d0','#8c1020'],Blue:['#36a9ff','#d4f2ff','#124b9b'],Green:['#72e842','#d9ffbc','#246b18'],Purple:['#bd70ff','#efd6ff','#65249e'],Pink:['#ff59b9','#ffd1ee','#a31967'],Orange:['#ff8c24','#ffe0ae','#9b4100'],Platinum:['#c8ced8','#ffffff','#626b79'],USA:['#ef4055','#ffffff','#245dd0']};function applyTheme(t){if(!Object.hasOwn(palettes,t))t='Gold';document.documentElement.dataset.theme=t;['--accent','--shine','--deep'].forEach((v,i)=>document.documentElement.style.setProperty(v,palettes[t][i]));}let initial='Gold';try{initial=localStorage.getItem('teach623-theme')||'Gold'}catch(e){}applyTheme(initial);function setLessonSaved(saved) {
   const button = $('save');
   button.classList.toggle('is-saved', saved);
   button.textContent = saved ? 'Saved on this device' : 'Save lesson on this device';
+  $('assignLesson').hidden=!saved;
 }
-function render(saved = false){setLessonSaved(saved);const o=$('out');o.replaceChildren();const h=document.createElement('h2');h.textContent=plan.title;h.setAttribute('aria-live','polite');o.append(h);
-  if (Array.isArray(plan.selectedMovements) && plan.selectedMovements.length) {
-    const section = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.textContent = 'Selected movements for instructor review';
-    const list = document.createElement('ul');
-    for (const selection of plan.selectedMovements) {
-      const name = typeof selection === 'string' ? selection : selection.name;
-      const move = typeof selection === 'string'
-        ? catalog.find(entry => entry.name === selection)
-        : catalog.find(entry => entry.id === selection.id);
-      const item = document.createElement('li');
-      if (move) {
-        const details = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = name;
-        details.append(summary, window.crewMoveActions(move, {fromLesson: true}));
-        item.append(details);
-      } else {
-        item.textContent = name;
-      }
-      list.append(item);
-    }
-    section.append(heading, list);
-    o.append(section);
-  }
-  for (const step of plan.steps) {
+function render(saved = false){plan=window.CrewLessonVideos.prepare(plan);setLessonSaved(saved);const o=$('out');o.replaceChildren();const h=document.createElement('h2');h.textContent=plan.title;h.setAttribute('aria-live','polite');o.append(h);
+  for (const [stepIndex,step] of plan.steps.entries()) {
     const article = document.createElement('article');
     const header = document.createElement('div');
     header.className = 'lesson-section-header';
@@ -136,7 +112,7 @@ function render(saved = false){setLessonSaved(saved);const o=$('out');o.replaceC
     header.append(name, timing);
     const description = document.createElement('p');
     description.textContent = step[2];
-    article.append(header, description);
+    article.append(header, description);window.CrewLessonVideos.renderStep(article,plan,stepIndex);
     o.append(article);
   }
   $('save').hidden = false;
@@ -180,6 +156,7 @@ function writeSavedPlans(entries) {
 }
 
 function showSavedPlans() {
+  $('assignLesson').hidden=true;
   $('savedPlans').hidden = false;
   $('f').hidden = $('openLibrary').hidden = $('library').hidden = true;
   $('out').hidden = $('save').hidden = $('restore').hidden = $('backToSaved').hidden = true;
@@ -242,6 +219,7 @@ function showSavedPlans() {
   $('savedPlans').scrollIntoView({block: 'start'});
 }
 
+$('assignLesson').onclick=()=>window.CrewClassLinks.assignDialog({kind:'lesson',itemId:openedPlanId,onSaved:()=>{$('routeStatus').textContent='Lesson assigned to class.'}});
 $('save').onclick = () => {
   try {
     const entries = readSavedPlans();
@@ -415,3 +393,4 @@ if (view === 'saved') showSavedPlans();
 </script>
 </body>
 </html>
+
