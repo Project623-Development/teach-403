@@ -301,7 +301,7 @@ async function showAppleTracks(term, button, results, decade = "") {
 if (Object.hasOwn(tools, view)) {
   openEditor(tools[view]);
 } else if (view === "music") {
-  title.textContent = "Music Finder";
+  title.textContent = window.TEACH_GENRE + " Music Finder";
   form.hidden = false;
   const query = addField("Song, artist or style", "search");
   query.required = false;
@@ -311,7 +311,7 @@ if (Object.hasOwn(tools, view)) {
   era.name = "era";
   eraLabel.htmlFor = era.id;
   era.add(new Option("Any era", ""));
-  for (const decade of [1960, 1970, 1980, 1990, 2000, 2010, 2020]) {
+  for (const decade of [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]) {
     era.add(new Option(decade + "s", String(decade)));
   }
   eraLabel.append(era);
@@ -321,7 +321,7 @@ if (Object.hasOwn(tools, view)) {
     const term = query.value.trim();
     const decade = era.value;
     const c = rec.criteria();
-    const baseTerm = [term, c.style, c.movement].filter(Boolean).join(" ") || window.TEACH_GENRE+" dance music";
+    const baseTerm = [window.TEACH_GENRE, term, c.style, c.movement, c.purpose].filter(Boolean).join(" ") + " dance music";
     const searchTerm = [baseTerm, decade ? decade + "s" : "", c.energy ? c.energy + " energy" : "", c.occasion, c.age ? c.age + " dance class" : "", c.clean ? "instrumental clean version" : ""].filter(Boolean).join(" ");
     content.replaceChildren();
     rec.render();
@@ -341,7 +341,7 @@ if (Object.hasOwn(tools, view)) {
     appleResults.setAttribute("aria-label", "Apple Music tracks");
     appleResults.setAttribute("aria-live", "polite");
     content.append(appleResults);
-    appleButton.onclick = () => showAppleTracks(term && !c.style && !c.movement ? term : baseTerm, appleButton, appleResults, decade);
+    appleButton.onclick = () => showAppleTracks(term && !c.style && !c.movement && !c.purpose ? term : baseTerm, appleButton, appleResults, decade);
     status.textContent = "Preview tracks and check lyrics before using them in class.";
   }
   form.onsubmit = event => {event.preventDefault();renderMusic();};
@@ -425,4 +425,5 @@ if (Object.hasOwn(tools, view)) {
 } else {
   status.textContent = "Choose a teaching tool from the dashboard.";
 }
+
 
