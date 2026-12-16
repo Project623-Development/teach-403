@@ -294,14 +294,21 @@ if (Object.hasOwn(tools, view)) {
     era.add(new Option(decade + "s", String(decade)));
   }
   eraLabel.append(era);
+  const quickConfirm = addText(form, "button", "Confirm Search");
+  quickConfirm.type = "submit";
   const rec = window.createMusicRecommendations({form, content, query, era, addText});
-  addText(form, "button", "Find music");
+  const fullConfirm = addText(form, "button", "Confirm Search");
+  fullConfirm.type = "submit";
+  content.tabIndex = -1;
+  content.hidden = true;
+  status.textContent = "Choose your search options, then tap Confirm Search.";
   function renderMusic() {
     const term = query.value.trim();
     const decade = era.value;
     const c = rec.criteria();
     const baseTerm = [window.TEACH_GENRE, term, c.style, c.movement, c.purpose].filter(Boolean).join(" ") + " dance music";
     const searchTerm = [baseTerm, decade ? decade + "s" : "", c.energy ? c.energy + " energy" : "", c.occasion, c.age ? c.age + " dance class" : "", c.clean ? "instrumental clean version" : ""].filter(Boolean).join(" ");
+    content.hidden = false;
     content.replaceChildren();
     rec.render();
     addText(content,"h2","Find more music");
@@ -323,9 +330,18 @@ if (Object.hasOwn(tools, view)) {
     appleButton.onclick = () => showAppleTracks(term && !c.style && !c.movement && !c.purpose ? term : baseTerm, appleButton, appleResults, decade);
     status.textContent = "Preview tracks and check lyrics before using them in class.";
   }
-  form.onsubmit = event => {event.preventDefault();renderMusic();};
-  for (const control of [...Object.values(rec.controls), era, rec.clean]) control.addEventListener("change",renderMusic);
-  renderMusic();
+  form.onsubmit = event => {
+    event.preventDefault();
+    renderMusic();
+    content.focus({preventScroll:true});
+    content.scrollIntoView({behavior:"auto",block:"start"});
+  };
+  function markSearchPending(){
+    content.hidden = true;
+    status.textContent = "Search options changed. Tap Confirm Search to see matching songs.";
+  }
+  for (const control of [...Object.values(rec.controls), era, rec.clean]) control.addEventListener("change",markSearchPending);
+  for (const field of [query, rec.movement]) {field.addEventListener("input",markSearchPending);field.addEventListener("change",markSearchPending);}
 } else if (view === "culture" && window.TEACH_GENRE !== 'Hip-Hop') {
   const g=window.TEACH_GENRE, h=window.TEACH_HISTORY[g];
   title.textContent=window.TEACH_DANCE_LABEL+' History';
@@ -404,5 +420,6 @@ if (Object.hasOwn(tools, view)) {
 } else {
   status.textContent = "Choose a teaching tool from the dashboard.";
 }
+
 
 
