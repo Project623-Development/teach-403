@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head><script src="trial-scope.js"></script><script src="teach-trial-20261216.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Planner | TEACH 403</title>
+<link rel="stylesheet" href="../crew.css">
+
+<link rel="icon" type="image/png" sizes="192x192" href="../teach-403-icon-192.png">
+<link rel="manifest" href="crew.webmanifest">
+<meta name="apple-mobile-web-app-title" content="TEACH 403">
+<style>#save.is-saved {background:#15803d;color:#fff}
+#moveProgress{margin:14px 0 8px}
+#moveProgress strong{color:var(--accent)}
+#moveProgress progress{width:100%;height:12px;accent-color:var(--accent)}
+#moveProgress small{display:block;line-height:1.45}
+#learnedStatus{color:var(--accent);margin:6px 0}
+#levelOnlyLabel{display:flex;align-items:center;gap:8px;min-height:42px;margin:0 0 8px}
+#levelOnlyLabel input{width:23px;height:23px;margin:0;padding:0;flex:none;accent-color:var(--accent)}
+#levelRequirement{margin:12px 0;padding:12px;border:1px solid var(--accent);border-radius:10px;background:#181818;line-height:1.45}
+#levelRequirement strong{display:block}
+#levelRequirement small{display:block;margin-top:4px}
+.movement-row{display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #343434;padding:10px 0}
+.movement-row details{flex:1;min-width:0}
+.movement-row summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;line-height:1.5}
+.movement-check{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:0 0 auto;margin:0;min-height:44px;font-size:14px;cursor:pointer}
+.movement-check input{width:25px;height:25px;margin:0;padding:0;flex:none;accent-color:var(--accent)}
+.movement-check input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.movement-row.is-learned .movement-check{color:var(--accent)}
+</style>
+<script src="../dictation.js" defer></script>
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png"><link rel="apple-touch-icon" sizes="167x167" href="../apple-touch-icon-167x167.png"><link rel="apple-touch-icon" sizes="152x152" href="../apple-touch-icon-152x152.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="../teaching-20261215.css"></head>
+<body>
+<header class="workspace"><a class="welcome-link" data-genre-link href="dashboard.html">Back to dashboard</a><h1>Lesson Planner</h1><p class="preview-note">Demo only. Use sample information.</p><p id="routeStatus" role="status"></p></header>
+<main>
+<button type="button" id="openLibrary">Movement Library</button><section id="library" hidden><button type="button" id="closeLibrary">Back to lesson planner</button><h2 id="movementLibraryHeading" tabindex="-1"><span data-current-genre></span> Movement Library</h2><label>Dance genre<select data-genre-picker></select></label><p id="catalogMethodNotice" hidden></p><p>Expanded teaching vocabulary. Difficulty levels are suggestions, not a formal syllabus. Demonstrations and search results require instructor review.</p><details id="catalogSources"><summary>Vocabulary references</summary><ul id="catalogReferenceList"></ul></details><label>Search movements<input id="moveSearch" type="search" placeholder="Search movement name"></label><label><span id="libraryStyleLabel">Style</span><select id="moveStyle"><option value="">All styles</option></select></label><label>Difficulty<select id="moveLevel"><option value="">All levels</option><option value="1">Absolute Beginner</option><option value="2">Beginner</option><option value="3">Beginner/Intermediate</option><option value="4">Intermediate</option><option value="5">Intermediate/Advanced</option><option value="6">Advanced</option><option value="7">Mastery</option></select></label><label id="levelOnlyLabel" hidden><input type="checkbox" id="levelOnly">Show only new moves at this level</label><section id="levelRequirement" aria-label="Cumulative curriculum progress" hidden><strong id="levelRequirementCount" aria-live="polite"></strong><small id="levelRequirementNote"></small><progress id="levelRequirementProgress" value="0" max="202" aria-label="Required movements learned"></progress></section><label for="moveLearned">Learned status<select id="moveLearned"><option value="">All movements</option><option value="learned">Learned</option><option value="unlearned">Still to learn</option></select></label><section id="moveProgress" aria-label="Movement progress"><strong id="learnedCount" aria-live="polite"></strong><progress id="learnedProgress" value="0" max="202" aria-label="Learned movements"></progress><small>Check a movement when you can execute it. Uncheck it at any time. Progress is saved on this device.</small><p id="learnedStatus" role="status" hidden></p></section><p id="moveCount" aria-live="polite"></p><div id="moveList"></div><button type="button" id="moreMoves">Show more</button><button type="button" id="backToMovesTop" hidden>Back to top</button></section><form id="f"><label>Dance genre<select data-genre-picker></select></label><label>Age group<select id="age"><option>Kids</option><option>Preschool</option><option>Preteens</option><option>Teens</option><option>Adults</option></select></label><label>Level<select id="level"><option>Beginner</option><option>Beginner/Intermediate</option><option>Intermediate</option><option>Intermediate/Advanced</option><option>Advanced</option></select></label><label>Minutes<input id="duration" type="number" min="15" max="180" value="60" required></label><label>Focus<select id="focus"><option>Balanced</option><option>Foundations</option><option>Footwork</option><option>Musicality</option><option>Freestyle</option><option>Choreography</option></select></label><label>Teaching objective<select id="goal"><option>Learn new skills</option><option>Reinforce previous skills</option><option>Build confidence</option><option>Prepare for performance</option></select></label><button>Generate lesson plan</button></form><section id="savedPlans" hidden aria-labelledby="savedPlansHeading">
+  <h2 id="savedPlansHeading">Saved Lesson Plans</h2>
+  <button type="button" id="createFromSaved">Create a lesson plan</button>
+  <div id="savedPlanList"></div>
+</section>
+<button type="button" id="backToSaved" hidden>Back to saved plans</button>
+<section id="out" aria-live="polite"></section><button id="assignLesson" type="button" hidden>Assign to Class</button><button id="save" hidden>Save lesson on this device</button><button id="restore">Open saved lesson plans</button>
+</main>
+<dialog id="practiceDialog" aria-labelledby="practiceTitle">
+  <h2 id="practiceTitle"></h2>
+  <p id="practiceInstructions" hidden>Record up to 60 seconds of your camera with no audio.</p>
+  <div class="practice-screens">
+    <section aria-labelledby="practiceReferenceHeading">
+      <h3 id="practiceReferenceHeading">Move demo</h3>
+      <iframe id="practiceDemoPlayer" title="Practice demonstration" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen" allowfullscreen hidden></iframe>
+      <p id="practiceDemoNote" hidden>No inline demo is available for this move.</p>
+      <a id="practiceDemoLink" class="welcome-link" target="_blank" rel="noopener noreferrer" hidden>Open tutorial</a>
+    </section>
+    <section id="practiceCameraPane" aria-labelledby="practiceCameraHeading" hidden>
+      <h3 id="practiceCameraHeading">Your camera</h3>
+      <p id="practiceCameraPlaceholder">Tap Start recording to show your camera.</p>
+      <video id="practiceLive" muted playsinline autoplay hidden></video>
+      <video id="practicePreview" playsinline controls hidden></video>
+    </section>
+  </div>
+  <p id="practiceIndicator" class="recording-bar" hidden>● Recording</p>
+  <p id="practiceStatus" role="status"></p>
+  <a id="practiceDownload" class="welcome-link" hidden>Download video</a>
+  <button id="practiceFromDemo" type="button">Record Yourself</button>
+  <button id="practiceStart" type="button" hidden>Start recording</button>
+  <button id="practiceStop" type="button" hidden>Stop recording</button>
+  <button id="practiceDiscard" type="button" hidden>Discard video</button>
+  <form method="dialog"><button id="closePractice" type="submit">Close</button></form>
+</dialog>
+<script src="../move-practice-ballet-20261214.js"></script>
+<script src="../ballet-methods-20261214.js"></script><script src="../teach-navigation-20261214.js"></script><script src="../movements.js"></script><script src="../catalog-expansion-data-20261214.js"></script><script src="../genre-movements-20261214.js"></script><script src="../ballet-catalog-20261214.js"></script>
+<script src="../class-schedule-20261215.js"></script><script src="../lesson-videos-20261215.js"></script><script src="../class-links-20261215.js"></script><script>const $=id=>document.getElementById(id);let plan=null;const palettes={Gold:['#f4c451','#fff2ad','#92600b'],Yellow:['#f9ef19','#ffffbd','#807700'],Red:['#ff4055','#ffd0d0','#8c1020'],Blue:['#36a9ff','#d4f2ff','#124b9b'],Green:['#72e842','#d9ffbc','#246b18'],Purple:['#bd70ff','#efd6ff','#65249e'],Pink:['#ff59b9','#ffd1ee','#a31967'],Orange:['#ff8c24','#ffe0ae','#9b4100'],Platinum:['#c8ced8','#ffffff','#626b79'],USA:['#ef4055','#ffffff','#245dd0']};function applyTheme(t){if(!Object.hasOwn(palettes,t))t='Gold';document.documentElement.dataset.theme=t;['--accent','--shine','--deep'].forEach((v,i)=>document.documentElement.style.setProperty(v,palettes[t][i]));}let initial='Gold';try{initial=localStorage.getItem('teach623-theme')||'Gold'}catch(e){}applyTheme(initial);function setLessonSaved(saved) {
+  const button = $('save');
+  button.classList.toggle('is-saved', saved);
+  button.textContent = saved ? 'Saved on this device' : 'Save lesson on this device';
+  $('assignLesson').hidden=!saved;
+}
+function render(saved = false){plan=window.CrewLessonVideos.prepare(plan);setLessonSaved(saved);const o=$('out');o.replaceChildren();const h=document.createElement('h2');h.textContent=plan.title;h.setAttribute('aria-live','polite');o.append(h);
+  for (const [stepIndex,step] of plan.steps.entries()) {
+    const article = document.createElement('article');
+    const header = document.createElement('div');
+    header.className = 'lesson-section-header';
+    const name = document.createElement('strong');
+    name.textContent = step[1];
+    const timing = document.createElement('div');
+    timing.className = 'lesson-timing';
+    const minutes = document.createElement('span');
+    const minus = document.createElement('button');
+    const plus = document.createElement('button');
+    minus.type = plus.type = 'button';
+    minus.textContent = '−';
+    plus.textContent = '+';
+    minus.setAttribute('aria-label', 'Decrease ' + step[1] + ' by one minute');
+    plus.setAttribute('aria-label', 'Increase ' + step[1] + ' by one minute');
+    function updateSectionTime() {
+      minutes.textContent = step[0] + ' min';
+      minus.disabled = step[0] <= 1;
+    }
+    function changeMinutes(delta) {
+      if (step[0] + delta < 1) return;
+      step[0] += delta;
+      updateSectionTime();
+      const total = plan.steps.reduce((sum, item) => sum + item[0], 0);
+      plan.title = plan.title.replace(/\d+ minutes$/, total + ' minutes');
+      h.textContent = plan.title;
+      setLessonSaved(false);
+    }
+    minus.onclick = () => changeMinutes(-1);
+    plus.onclick = () => changeMinutes(1);
+    updateSectionTime();
+    timing.append(minus, minutes, plus);
+    header.append(name, timing);
+    const description = document.createElement('p');
+    description.textContent = step[2];
+    article.append(header, description);window.CrewLessonVideos.renderStep(article,plan,stepIndex);
+    o.append(article);
+  }
+  $('save').hidden = false;
+} $('f').onsubmit=e=>{e.preventDefault();const n=Number($('duration').value),l=$('level').selectedIndex,a=$('age').value,k=$('focus').value;let w=[15,10,20,15,10,25,5];const ix={Foundations:2,Footwork:2,Musicality:3,Freestyle:4,Choreography:5}[k];if(ix!==undefined){w[ix]+=15;w[5===ix?2:5]-=10;w[1]-=5}let m=w.map(x=>1+Math.floor((n-7)*x/100));m[5]+=n-m.reduce((x,y)=>x+y,0);const young=a==='Preschool'||a==='Kids';const moves=l<2?'Bounce, rock, step-touch and two-step; repeat slowly on both sides.':'Review bounce and rock; layer direction changes, syncopation and contrasting textures.';plan={title:a+' • '+$('level').value+' • '+n+' minutes',steps:[[m[0],'Warm-up',young?'Play a follow-the-leader groove game with gentle mobility.':'Gradually raise pulse with walking grooves and dynamic mobility.'],[m[1],'Culture & rhythm','Discuss hip-hop roots in Black and Latino communities in the Bronx; clap the beat and count in eights.'],[m[2],'Foundations & footwork',moves],[m[3],'Musicality',l<2?'Move to the steady beat, then freeze on accents.':'Alternate beat, bass and syncopated accents using the same groove.'],[m[4],'Freestyle',young?'Choose a favorite move and take turns sharing.':'Use a groove, a direction change and a pause in a supportive cypher.'],[m[5],'Choreography',l<2?'Build two eight-counts from today’s grooves; teach in four-count chunks.':'Build four eight-counts with transitions, dynamics and formation changes as appropriate.'],[m[6],'Cool-down & reflection','Reduce intensity, breathe, and name one foundation to practice next class.'] ]};if(k==='Footwork')plan.steps[2][2]+=' Practice forward, backward and lateral weight transfers.';plan.steps[5][2]+=' Objective: '+$('goal').value+'. '+({'Learn new skills':'Introduce one new transition slowly.','Reinforce previous skills':'Repeat familiar phrases without prompting.','Build confidence':'Offer low-pressure small-group practice.','Prepare for performance':'Rehearse spacing and entrances.'}[$('goal').value]);
+  if(window.TEACH_GENRE!=='Hip-Hop'){
+    const g=window.TEACH_DANCE_LABEL;
+    const suggested=catalog.filter(m=>libraryLevel(m)<=Math.min(l+2,7)).slice(0,4).map(m=>m.name).join(', ');
+    plan.title=g+' • '+plan.title;
+    plan.steps[0][2]='Begin with progressive mobility and genre-appropriate warm-up under teacher guidance.';
+    plan.steps[1]=[m[1],'History & rhythm','Introduce a relevant '+g+' historical topic and count the music.'];
+    plan.steps[2][2]='Review or introduce '+(suggested||'teacher-selected foundations')+'. Use appropriate prerequisites and controlled practice.';
+    plan.steps[3][2]=window.TEACH_METHOD_PROFILE?'Method focus: '+window.TEACH_METHOD_PROFILE.focus:'Practice the phrase with steady counts, then vary timing and dynamics.';
+    plan.steps[4]=[m[4],'Creative exploration','Explore the genre through an age-appropriate rhythm, expression or movement prompt.'];
+    plan.steps[5][2]='Build a short '+g+' phrase from today’s movements. Objective: '+$('goal').value+'.';
+  }
+  openedPlanId = null;
+  plan.selectedMovements = catalog.filter(move => chosen.has(move.id)).map(({id, name}) => ({id, name}));
+  $('out').hidden = false;
+  render();
+  $('out').scrollIntoView({block: 'start'});
+};
+const savedPlansKey = 'teach623-saved-plans-'+window.TEACH_SCOPE;
+let openedPlanId = null;
+
+function readSavedPlans() {
+  const raw = localStorage.getItem(savedPlansKey);
+  if (raw !== null) {
+    const entries = JSON.parse(raw);
+    if (!Array.isArray(entries)) throw new Error('Invalid saved lesson plans');
+    return entries;
+  }
+  const legacy = localStorage.getItem('teach623-legacy-'+window.TEACH_GENRE);
+  if (!legacy) return [];
+  const previousPlan = JSON.parse(legacy);
+  if (!previousPlan || !Array.isArray(previousPlan.steps)) throw new Error('Invalid previous lesson');
+  return [{id: 'previous-local-lesson', plan: previousPlan}];
+}
+
+function writeSavedPlans(entries) {
+  localStorage.setItem(savedPlansKey, JSON.stringify(entries));
+}
+
+function showSavedPlans() {
+  $('assignLesson').hidden=true;
+  $('savedPlans').hidden = false;
+  $('f').hidden = $('openLibrary').hidden = $('library').hidden = true;
+  $('out').hidden = $('save').hidden = $('restore').hidden = $('backToSaved').hidden = true;
+  const list = $('savedPlanList');
+  list.replaceChildren();
+  $('routeStatus').textContent = '';
+  try {
+    const entries = readSavedPlans();
+    if (!entries.length) list.textContent = 'No saved lessons yet.';
+    for (const entry of entries) {
+      const card = document.createElement('article');
+      const heading = document.createElement('h3');
+      heading.textContent = entry.plan.title;
+      card.append(heading);
+      if (entry.savedAt) {
+        const date = document.createElement('p');
+        date.textContent = 'Saved ' + new Date(entry.savedAt).toLocaleString();
+        card.append(date);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'move-actions';
+      const open = document.createElement('button');
+      const remove = document.createElement('button');
+      open.type = remove.type = 'button';
+      open.textContent = 'Open lesson';
+      remove.textContent = 'Delete lesson';
+      open.setAttribute('aria-label', 'Open ' + entry.plan.title);
+      remove.setAttribute('aria-label', 'Delete ' + entry.plan.title);
+      open.onclick = () => {
+        plan = entry.plan;
+        openedPlanId = entry.id;
+        $('savedPlans').hidden = true;
+        $('backToSaved').hidden = $('out').hidden = false;
+        $('routeStatus').textContent = '';
+        render(true);
+        $('backToSaved').focus();
+      };
+      remove.onclick = () => {
+        if (!confirm('Delete "' + entry.plan.title + '" from saved lessons on this device?')) return;
+        try {
+          writeSavedPlans(readSavedPlans().filter(saved => saved.id !== entry.id));
+          if (openedPlanId === entry.id) {
+            plan = null;
+            openedPlanId = null;
+            $('out').replaceChildren();
+          }
+          showSavedPlans();
+          $('routeStatus').textContent = 'Lesson deleted.';
+        } catch {
+          $('routeStatus').textContent = 'Unable to delete the saved lesson on this device.';
+        }
+      };
+      actions.append(open, remove);
+      card.append(actions);
+      list.append(card);
+    }
+  } catch {
+    $('routeStatus').textContent = 'Unable to open your saved lesson plans.';
+  }
+  $('savedPlans').scrollIntoView({block: 'start'});
+}
+
+$('assignLesson').onclick=()=>window.CrewClassLinks.assignDialog({kind:'lesson',itemId:openedPlanId,onSaved:()=>{$('routeStatus').textContent='Lesson assigned to class.'}});
+$('save').onclick = () => {
+  try {
+    const entries = readSavedPlans();
+    const id = openedPlanId || crypto.randomUUID();
+    writeSavedPlans([{id, plan, savedAt: Date.now()}, ...entries.filter(entry => entry.id !== id)]);
+    openedPlanId = id;
+    setLessonSaved(true);
+  } catch {
+    alert('Unable to save on this device');
+  }
+};
+$('restore').onclick = $('backToSaved').onclick = showSavedPlans;
+$('createFromSaved').onclick = () => {
+  $('savedPlans').hidden = true;
+  $('f').hidden = $('openLibrary').hidden = $('restore').hidden = false;
+  $('routeStatus').textContent = '';
+  $('f').scrollIntoView({block: 'start'});
+};
+const chosen = new Set();
+const selectionKey = 'teach623-selected-movements-'+window.TEACH_SCOPE;
+let limit = 20;
+const catalog = window.TEACH_MOVEMENTS || [];
+if(window.TEACH_METHOD_PROFILE){const el=$('catalogMethodNotice');el.hidden=false;el.textContent=window.TEACH_METHOD_PROFILE.focus+' Method-focused entries are separate from shared reference steps. This is not an official examination syllabus.';}
+const libraryLevelNames = ['','Absolute Beginner','Beginner','Beginner/Intermediate','Intermediate','Intermediate/Advanced','Advanced','Mastery'];
+const libraryLevel = m => m.libraryLevel ?? ({1:1,2:2,3:4,4:6,5:7}[m.level]);
+try {
+  const stored = JSON.parse(sessionStorage.getItem(selectionKey));
+  if (Array.isArray(stored)) {
+    for (const move of catalog) if (stored.includes(move.id)) chosen.add(move.id);
+  }
+} catch { /* Selections still work on the current page if storage is unavailable. */ }
+function toggleMove(moveId) {
+  if (chosen.has(moveId)) chosen.delete(moveId);
+  else chosen.add(moveId);
+  try { sessionStorage.setItem(selectionKey, JSON.stringify([...chosen])); }
+  catch { /* Keep the in-memory selection. */ }
+}
+// Learned status is independent of the temporary lesson selection.
+const learnedKey = 'teach623-learned-movements-v1-'+window.TEACH_SCOPE;
+const validMoveIds = new Set(catalog.map(move => move.id));
+const learned = new Set();
+function readLearned() {
+  try {
+    const raw = localStorage.getItem(learnedKey);
+    const saved = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(saved)) throw new Error('Invalid stored progress');
+    learned.clear();
+    for (const id of saved) if (validMoveIds.has(id)) learned.add(id);
+    return true;
+  } catch { return false; }
+}
+function setLearnedNotice(message) {
+  $('learnedStatus').textContent = message;
+  $('learnedStatus').hidden = !message;
+}
+if (!readLearned()) setLearnedNotice('Saved progress could not be loaded. Changes may only last on this page.');
+function updateLearnedProgress() {
+  const focus = catalog.filter(m=>m.methodKind==='focus');
+  $('learnedCount').textContent = window.TEACH_METHOD_PROFILE ? focus.filter(m=>learned.has(m.id)).length+' of '+focus.length+' method-focused entries learned · '+learned.size+' of '+catalog.length+' total reference entries learned' : learned.size + ' of ' + catalog.length + ' movements learned';
+  $('learnedProgress').max = catalog.length || 1;
+  $('learnedProgress').value = learned.size;
+  const target = Number($('moveLevel').value);
+  $('levelRequirement').hidden = !target;
+  $('levelOnlyLabel').hidden = !target;
+  if (target) {
+    const required = catalog.filter(m => libraryLevel(m) <= target);
+    const completed = required.filter(m => learned.has(m.id)).length;
+    const newCount = required.filter(m => libraryLevel(m) === target).length;
+    $('levelRequirementCount').textContent = libraryLevelNames[target] + ' curriculum: ' + completed + ' of ' + required.length + ' required movements learned';
+    $('levelRequirementNote').textContent = required.length + ' required in this library (' + newCount + ' new at this level, ' + (required.length - newCount) + ' from prior levels).';
+    $('levelRequirementProgress').max = required.length || 1;
+    $('levelRequirementProgress').value = completed;
+  }
+}
+function changeLearned(id, checked) {
+  if (checked) learned.add(id); else learned.delete(id);
+  try {
+    localStorage.setItem(learnedKey, JSON.stringify([...learned]));
+    setLearnedNotice('');
+  } catch {
+    setLearnedNotice('Progress could not be saved. Your checkmarks will only last on this page.');
+  }
+  updateLearnedProgress();
+}
+window.addEventListener('storage', event => {
+  if (event.key === learnedKey && readLearned()) { listMoves(); }
+});
+const byCategory = window.TEACH_GENRE !== 'Hip-Hop';
+const family = m=>byCategory ? (m.category||'Other') : m.style;
+if(byCategory){$('libraryStyleLabel').textContent='Technique family';$('moveStyle').options[0].textContent='All technique families';}
+const references=window.TEACH_LIBRARY_REFERENCES?.[window.TEACH_GENRE]||[];
+$('catalogSources').hidden=!references.length;
+for(const [title,url] of references){const li=document.createElement('li'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=title;li.append(a);$('catalogReferenceList').append(li);}
+for (const style of [...new Set(catalog.map(family))].sort()) {
+  $('moveStyle').add(new Option(style === 'Waacking' ? 'Waacking (Wacking)' : style, style));
+}
+if(window.TEACH_METHOD_PROFILE) $('moveStyle').value='Method focus';
+function normalizeMove(s) { return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,''); }
+const aliases = {'running-man':['runningman'],'roger-rabbit':['rogerrabbit'],'kid-n-play':['kid and play'],'six-step':['6 step'],'three-step':['3 step'],'two-step':['2 step'],'backslide':['moonwalk']};
+function listMoves() {
+  const q = $('moveSearch').value.trim().toLowerCase();
+  const s = $('moveStyle').value, l = $('moveLevel').value, checkedFilter = $('moveLearned').value;
+  const rows = catalog.filter(m =>
+    (!q || [m.name,m.category||'',...(aliases[m.id]||[])].some(v => normalizeMove(v).includes(normalizeMove(q)))) &&
+    (!s || family(m) === s) && (!l || ($('levelOnly').checked ? libraryLevel(m) === Number(l) : libraryLevel(m) <= Number(l))) &&
+    (!checkedFilter || (checkedFilter === 'learned' ? learned.has(m.id) : !learned.has(m.id)))
+  ).sort((a,b) => libraryLevel(a)-libraryLevel(b) || a.name.localeCompare(b.name));
+  updateLearnedProgress();
+  $('moveCount').textContent = rows.length + (rows.length === 1 ? ' movement' : ' movements');
+  $('moveList').replaceChildren();
+  for (const m of rows.slice(0,limit)) {
+    const row=document.createElement('div');
+    row.className='movement-row';
+    row.classList.toggle('is-learned',learned.has(m.id));
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=learned.has(m.id);
+    check.setAttribute('aria-label','I know how to execute '+m.name);
+    const label=document.createElement('label');
+    label.className='movement-check';
+    label.append(check,document.createTextNode('Learned'));
+    check.onchange=()=>{
+      changeLearned(m.id,check.checked);
+      row.classList.toggle('is-learned',check.checked);
+      if (checkedFilter) {
+        listMoves();
+        $('moveLearned').focus({preventScroll:true});
+      }
+    };
+    const d=document.createElement('details'),sum=document.createElement('summary'),p=document.createElement('p'),b=document.createElement('button');
+    sum.textContent=m.name+' • '+libraryLevelNames[libraryLevel(m)];
+    p.textContent=m.style+' • '+(m.methodKind==='focus'?'Method-specific comparison or practice study. ':m.methodKind==='shared'?'Shared reference, not a method-specific syllabus. ':'')+'Draft classification; instructor review required.'+(m.category?' '+m.category+'.':'')+(m.description?' '+m.description:'')+(m.level>=4?' Advanced skills require appropriate supervision and prerequisites.':'');
+    b.type='button';
+    b.textContent=chosen.has(m.id)?'Remove from lesson':'Add to lesson';
+    b.onclick=()=>{toggleMove(m.id);b.textContent=chosen.has(m.id)?'Remove from lesson':'Add to lesson';};
+    d.append(sum,p);
+    if(window.TEACH_GENRE==='Ballet')for(const c of window.TEACH_BALLET_COMPARISONS.filter(x=>x.match.test(m.name))){
+      const compare=document.createElement('details'),heading=document.createElement('summary'),list=document.createElement('ul');
+      heading.textContent='Compare methods: '+c.title;compare.append(heading);
+      for(const [method,note] of c.rows){const li=document.createElement('li');li.textContent=method+': '+note;list.append(li);}
+      compare.append(list);d.append(compare);
+    }
+    d.append(window.crewMoveActions(m),b);
+    row.append(d,label);
+    $('moveList').append(row);
+  }
+  if(!rows.length) {
+    const p=document.createElement('p');
+    p.textContent='No catalog matches. Try another spelling or clear filters.';
+    $('moveList').append(p);
+    if(q) {
+      const a=document.createElement('a');
+      a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' dance movement tutorial');
+      a.target='_blank';a.rel='noopener noreferrer';
+      a.textContent='Search external tutorials (not verified by TEACH 403)';
+      $('moveList').append(a);
+    }
+  }
+  $('moreMoves').hidden=rows.length<=limit;
+  $('backToMovesTop').hidden=Boolean(s)||rows.length===0;
+}
+for(const id of ['moveSearch','moveStyle','moveLevel','moveLearned','levelOnly']) $(id).addEventListener(id==='moveSearch'?'input':'change',()=>{if(id==='moveLevel') $('levelOnly').checked=false;limit=20;listMoves();});
+$('moreMoves').onclick=()=>{limit+=20;listMoves()};$('openLibrary').onclick=()=>{$('library').hidden=false;$('f').hidden=true;listMoves();$('library').scrollIntoView()};$('closeLibrary').onclick=()=>{$('library').hidden=true;$('f').hidden=false;$('f').scrollIntoView()};$('backToMovesTop').onclick = () => {
+  const heading = $('movementLibraryHeading');
+  heading.focus({preventScroll: true});
+  $('library').scrollIntoView({block: 'start'});
+};
+const view = location.hash.slice(1) || new URLSearchParams(location.search).get('view');
+if (view === 'library') $('openLibrary').click();
+if (view === 'saved') showSavedPlans();
+</script>
+</body>
+</html>
+
+

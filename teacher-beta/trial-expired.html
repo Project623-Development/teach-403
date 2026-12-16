@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEACH 403 | Beta trial</title>
+<link rel="icon" type="image/png" href="../teach-403-icon-192.png">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{background:#090909;color:#fff;margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;font:1rem system-ui,sans-serif}main{max-width:460px;width:100%;text-align:center}img{width:100%;height:auto}h1{color:#f4c451;font-size:clamp(1.5rem,7vw,2.1rem)}p{line-height:1.65}a{display:block;border:1px solid #f4c451;color:#f4c451;text-decoration:none;padding:14px;border-radius:10px;margin-top:24px;font-weight:700}</style>
+</head><body><main>
+<img src="../teach-403-logo.webp" alt="TEACH 403" width="1200" height="672">
+<h1 id="trial-title">Your 60-day trial has ended</h1>
+<p id="trial-message">Thank you for helping us test TEACH 403! Your saved teaching information has not been deleted. Please contact your studio coordinator or the TEACH 403 team about continued access.</p>
+<a href="./">Check access again</a>
+</main><script>
+const reason=new URLSearchParams(location.search).get("reason");
+const title=document.getElementById("trial-title"),message=document.getElementById("trial-message");
+if(reason==="clock"){title.textContent="Check your device date and time";message.textContent="Your device clock appears to have changed. Enable automatic date and time, then check access again. Your teaching information has not been deleted.";}
+if(reason==="storage"){title.textContent="Trial access unavailable";message.textContent="TEACH 403 could not read or save its trial information. Allow browser storage and check access again. Do not clear browser data, because saved classes and choreography may be stored there.";}
+</script></body></html>
+
