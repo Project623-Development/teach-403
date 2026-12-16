@@ -1,5 +1,5 @@
 window.createMusicRecommendations = function({form,content,query,era,addText}) {
-  const songs = [
+  const hipHopSongs = [
     ["Breaking", "Apache", "Incredible Bongo Band", 1973, "High", "Footwork; power moves", "Intermediate", "Instrumental"],
     ["Breaking", "Scorpio", "Dennis Coffey", 1971, "High", "Fast footwork", "Advanced", "Instrumental"],
     ["Breaking", "Take Me to the Mardi Gras", "Bob James", 1975, "Medium", "Toprock; controlled footwork", "Beginner", "Instrumental"],
@@ -195,9 +195,507 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
     ["Waacking", "Free Yourself", "Jessie Ware", 2022, "High", "Dramatic posing; freestyle", "Intermediate", "Instrumental version"],
     ["Waacking", "You Should Be Dancing", "Bee Gees", 1976, "High", "Fast arms; disco grooves", "Advanced", "Instrumental version"]
   ];
+  const genreCatalogs = {
+  "Ballet": [
+    [
+      "Barre & warm-up",
+      "Prelude in C Major, BWV 846",
+      "J. S. Bach",
+      null,
+      "Low",
+      "Warm-up; plié; port de bras",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Barre & warm-up",
+      "Gymnopédie No. 1",
+      "Erik Satie",
+      null,
+      "Low",
+      "Plié; slow tendu; articulation",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Center & adagio",
+      "Clair de lune",
+      "Claude Debussy",
+      null,
+      "Low",
+      "Technique; adagio; balance; port de bras",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Center & adagio",
+      "The Swan",
+      "Camille Saint-Saëns",
+      null,
+      "Low",
+      "Technique; adagio; sustained extensions",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Waltz & traveling",
+      "Waltz of the Flowers",
+      "Pyotr Ilyich Tchaikovsky",
+      null,
+      "Medium",
+      "Across the floor; waltz steps; traveling turns",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Waltz & traveling",
+      "Sleeping Beauty Waltz",
+      "Pyotr Ilyich Tchaikovsky",
+      null,
+      "Medium",
+      "Across the floor; waltz; choreography",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Allegro & variations",
+      "Dance of the Sugar Plum Fairy",
+      "Pyotr Ilyich Tchaikovsky",
+      null,
+      "Medium",
+      "Technique; petit allegro; choreography",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Allegro & variations",
+      "Dance of the Hours",
+      "Amilcare Ponchielli",
+      null,
+      "High",
+      "Allegro; jumps; choreography",
+      "Advanced",
+      "Instrumental"
+    ]
+  ],
+  "Jazz": [
+    [
+      "Broadway jazz",
+      "Sing, Sing, Sing",
+      "Benny Goodman",
+      null,
+      "High",
+      "Across the floor; kicks; jazz walks; choreography",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Broadway jazz",
+      "Take the A Train",
+      "Duke Ellington",
+      null,
+      "Medium",
+      "Choreography; jazz walks; turns",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Classical jazz",
+      "Take Five",
+      "The Dave Brubeck Quartet",
+      1959,
+      "Medium",
+      "Technique; isolations; musicality",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Classical jazz",
+      "Blue Rondo à la Turk",
+      "The Dave Brubeck Quartet",
+      1959,
+      "High",
+      "Technique; rhythmic isolations; accents",
+      "Advanced",
+      "Instrumental"
+    ],
+    [
+      "Funk jazz",
+      "Cissy Strut",
+      "The Meters",
+      1969,
+      "Medium",
+      "Warm-up; isolations; grooves",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Funk jazz",
+      "Pick Up the Pieces",
+      "Average White Band",
+      1974,
+      "High",
+      "Across the floor; jazz squares; choreography",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Commercial jazz",
+      "September",
+      "Earth, Wind & Fire",
+      1978,
+      "High",
+      "Choreography; turns; performance",
+      "Beginner/Intermediate",
+      "Instrumental version"
+    ],
+    [
+      "Commercial jazz",
+      "Rather Be",
+      "Clean Bandit",
+      2014,
+      "High",
+      "Across the floor; traveling combinations",
+      "Intermediate",
+      "Instrumental version"
+    ]
+  ],
+  "Lyrical": [
+    [
+      "Expressive piano",
+      "River Flows in You",
+      "Yiruma",
+      2001,
+      "Low",
+      "Warm-up; extensions; lyrical walks",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Expressive piano",
+      "Una Mattina",
+      "Ludovico Einaudi",
+      2004,
+      "Low",
+      "Technique; sustained movement; balance",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Emotional ballads",
+      "A Thousand Years",
+      "Christina Perri",
+      2011,
+      "Low",
+      "Choreography; expression; turns",
+      "Beginner/Intermediate",
+      "Instrumental version"
+    ],
+    [
+      "Emotional ballads",
+      "Make You Feel My Love",
+      "Adele",
+      2008,
+      "Low",
+      "Choreography; emotional phrasing; gestures",
+      "Intermediate",
+      "Instrumental version"
+    ],
+    [
+      "Acoustic & gentle",
+      "Bloom",
+      "The Paper Kites",
+      null,
+      "Low",
+      "Choreography; flow; traveling steps",
+      "Beginner",
+      "Instrumental version"
+    ],
+    [
+      "Acoustic & gentle",
+      "Better Together",
+      "Jack Johnson",
+      2005,
+      "Medium",
+      "Warm-up; lyrical phrasing",
+      "Beginner",
+      "Instrumental version"
+    ],
+    [
+      "Cinematic lyrical",
+      "Comptine d'un autre été: L'après-midi",
+      "Yann Tiersen",
+      2001,
+      "Low",
+      "Technique; expressive transitions; adagio",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Cinematic lyrical",
+      "Experience",
+      "Ludovico Einaudi",
+      2013,
+      "High",
+      "Across the floor; leaps; choreography",
+      "Advanced",
+      "Instrumental"
+    ]
+  ],
+  "Modern": [
+    [
+      "Percussion & rhythm",
+      "Clapping Music",
+      "Steve Reich",
+      null,
+      "Medium",
+      "Technique; rhythmic patterns; improvisation",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Percussion & rhythm",
+      "Drumming",
+      "Steve Reich",
+      null,
+      "High",
+      "Technique; accents; weight shifts",
+      "Advanced",
+      "Instrumental"
+    ],
+    [
+      "Minimalism",
+      "Opening (Glassworks)",
+      "Philip Glass",
+      1982,
+      "Low",
+      "Warm-up; contraction and release; floorwork",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Minimalism",
+      "Music for 18 Musicians",
+      "Steve Reich",
+      null,
+      "Medium",
+      "Across the floor; repetition; patterns",
+      "Advanced",
+      "Instrumental"
+    ],
+    [
+      "Experimental",
+      "Spiegel im Spiegel",
+      "Arvo Pärt",
+      null,
+      "Low",
+      "Technique; breath; suspension",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Experimental",
+      "In a Landscape",
+      "John Cage",
+      null,
+      "Low",
+      "Warm-up; balance; floorwork",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "World & orchestral",
+      "Boléro",
+      "Maurice Ravel",
+      null,
+      "Medium",
+      "Choreography; repetition; dynamics",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "World & orchestral",
+      "Danzón No. 2",
+      "Arturo Márquez",
+      null,
+      "High",
+      "Across the floor; weight shifts; choreography",
+      "Advanced",
+      "Instrumental"
+    ]
+  ],
+  "Contemporary": [
+    [
+      "Cinematic instrumental",
+      "On the Nature of Daylight",
+      "Max Richter",
+      2004,
+      "Low",
+      "Choreography; floorwork; sustained movement",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Cinematic instrumental",
+      "Arrival of the Birds",
+      "The Cinematic Orchestra",
+      null,
+      "Medium",
+      "Choreography; partnering; traveling",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Atmospheric & ambient",
+      "Weightless",
+      "Marconi Union",
+      null,
+      "Low",
+      "Warm-up; breath; improvisation",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Atmospheric & ambient",
+      "An Ending (Ascent)",
+      "Brian Eno",
+      1983,
+      "Low",
+      "Technique; transitions; release",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Alternative & electronic",
+      "A Walk",
+      "Tycho",
+      2011,
+      "Medium",
+      "Across the floor; traveling; flow",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Alternative & electronic",
+      "Intro",
+      "The xx",
+      2009,
+      "Medium",
+      "Technique; isolations; floorwork",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Dynamic & experimental",
+      "Says",
+      "Nils Frahm",
+      2013,
+      "High",
+      "Choreography; accumulation; dynamics",
+      "Advanced",
+      "Instrumental"
+    ],
+    [
+      "Dynamic & experimental",
+      "Experience",
+      "Ludovico Einaudi",
+      2013,
+      "High",
+      "Across the floor; leaps; level changes",
+      "Intermediate/Advanced",
+      "Instrumental"
+    ]
+  ],
+  "Tap": [
+    [
+      "Swing & big band",
+      "In the Mood",
+      "Glenn Miller",
+      null,
+      "High",
+      "Across the floor; shuffles; time steps",
+      "Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Swing & big band",
+      "One O'Clock Jump",
+      "Count Basie",
+      null,
+      "Medium",
+      "Technique; swing rhythm; shuffles",
+      "Beginner/Intermediate",
+      "Instrumental"
+    ],
+    [
+      "Jazz standards",
+      "C Jam Blues",
+      "Duke Ellington",
+      null,
+      "Medium",
+      "Warm-up; basic steps; improvisation",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Jazz standards",
+      "Take Five",
+      "The Dave Brubeck Quartet",
+      1959,
+      "Medium",
+      "Technique; syncopation; odd meter",
+      "Advanced",
+      "Instrumental"
+    ],
+    [
+      "Rhythmic instrumentals",
+      "The Entertainer",
+      "Scott Joplin",
+      null,
+      "Medium",
+      "Technique; flaps; heel drops",
+      "Beginner",
+      "Instrumental"
+    ],
+    [
+      "Rhythmic instrumentals",
+      "Maple Leaf Rag",
+      "Scott Joplin",
+      null,
+      "High",
+      "Across the floor; riffs; pullbacks",
+      "Intermediate/Advanced",
+      "Instrumental"
+    ],
+    [
+      "Broadway tap",
+      "I Got Rhythm",
+      "George Gershwin",
+      null,
+      "High",
+      "Choreography; time steps; performance",
+      "Intermediate",
+      "Instrumental version"
+    ],
+    [
+      "Broadway tap",
+      "42nd Street",
+      "Harry Warren",
+      null,
+      "High",
+      "Choreography; theatrical tap; combinations",
+      "Advanced",
+      "Instrumental version"
+    ]
+  ]
+};
+  const genre = window.TEACH_GENRE || "Ballet";
+  const songs = genre === "Hip-Hop" ? hipHopSongs : (genreCatalogs[genre] || []);
+  // Preserve existing hip-hop favorites; other genres have independent storage.
+  const favoritesKey = genre === "Hip-Hop" ? "teach623-music-favorites-v1" : "teach623-music-favorites-v2-" + genre;
   const fieldset = document.createElement("section");
   fieldset.className = "music-filters";
-  addText(fieldset,"h2","Smart Recommendations");
+  addText(fieldset,"h2",genre+" Smart Recommendations");
   const controls = {};
   function select(id,label,options) {
     const box=document.createElement("div");
@@ -207,13 +705,14 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
     l.append(s);fieldset.append(box);controls[id]=s;return s;
   }
   const styles=[...new Set(songs.map(s=>s[0]))].sort();
-  select("style","Dance style",["Any",...styles]);
+  select("style","Music category",["Any",...styles]);
   select("energy","Energy",["Any","Low","Medium","High"]);
   select("level","Skill level",["Any","Beginner","Beginner/Intermediate","Intermediate","Intermediate/Advanced","Advanced"]);
   select("occasion","Season / occasion",["Any","New Year","Valentine’s Day","Black History Month","Spring","Summer","Back to school","Halloween","Thanksgiving","Christmas","Competition","Recital"]);
   select("age","Age group",["Any","Preschool","Kids","Preteens","Teens","Adults"]);
+  if(genre !== "Hip-Hop") select("purpose","Class use",["Any","Warm-up","Technique","Across the floor","Choreography"]);
   const movementLabel=addText(fieldset,"label","Movement (optional)");
-  const movement=document.createElement("input");movement.type="text";movement.placeholder="e.g. Running Man";movementLabel.append(movement);
+  const movement=document.createElement("input");movement.type="text";movement.placeholder=({Ballet:"e.g. plié",Jazz:"e.g. jazz walks",Lyrical:"e.g. extensions",Modern:"e.g. contraction",Contemporary:"e.g. floorwork",Tap:"e.g. shuffles","Hip-Hop":"e.g. Running Man"})[genre]||"e.g. technique";movementLabel.append(movement);
   const cleanLabel=document.createElement("label");
   cleanLabel.className="music-clean";
   const clean=document.createElement("input");clean.type="checkbox";clean.checked=true;
@@ -222,7 +721,7 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
   form.append(fieldset);
 
   let favorites=[];
-  try {const saved=JSON.parse(localStorage.getItem("teach623-music-favorites-v1")||"[]");if(Array.isArray(saved))favorites=saved.filter(i=>Number.isInteger(i)&&songs[i]);}catch{}
+  try {const saved=JSON.parse(localStorage.getItem(favoritesKey)||"[]");if(Array.isArray(saved))favorites=saved.filter(i=>Number.isInteger(i)&&songs[i]);}catch{}
   const saved=document.createElement("details");
   addText(saved,"summary","Saved favorites");
   const favList=document.createElement("div");saved.append(favList);content.after(saved);
@@ -239,28 +738,28 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
   }
   function toggle(i) {
     favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];
-    try{localStorage.setItem("teach623-music-favorites-v1",JSON.stringify(favorites));}catch{addText(favList,"small","Device storage unavailable.");}
+    try{localStorage.setItem(favoritesKey,JSON.stringify(favorites));}catch{addText(favList,"small","Device storage unavailable.");}
     drawFavorites();
     for(const b of content.querySelectorAll("[data-song-favorite]")){const active=favorites.includes(Number(b.dataset.songFavorite));b.textContent=active?"Remove favorite":"Save favorite";b.setAttribute("aria-pressed",String(active));}
   }
   function card(parent,s,i,compact=false) {
     const a=document.createElement("article");a.className="music-rec-card";
-    addText(a,"h3",s[1]);addText(a,"p",s[2]+" · "+(s[3]||"Year unverified")+" · "+s[4]+" energy");
+    addText(a,"h3",s[1]);addText(a,"p",s[2]+" · "+(s[3]||"Recording year varies")+" · "+s[4]+" energy");
     if(!compact) {addText(a,"p","Movement match: "+s[5]);addText(a,"p","Suggested level: "+s[6]);}
     addText(a,"small",s[7]==="Screen recording"?"Screen exact recording before class.":"Search for: "+s[7]+" · availability and lyrics not verified");
     links(a,s);
     const b=addText(a,"button",favorites.includes(i)?"Remove favorite":"Save favorite");b.type="button";b.className="music-save";b.dataset.songFavorite=i;b.setAttribute("aria-pressed",String(favorites.includes(i)));b.onclick=()=>toggle(i);parent.append(a);
   }
   function drawFavorites(){favList.replaceChildren();if(!favorites.length)addText(favList,"p","No favorites saved.");for(const i of favorites)card(favList,songs[i],i,true);}
-  function value(id){return controls[id].value==="Any"?"":controls[id].value;}
-  function criteria(){return {style:value("style"),energy:value("energy"),level:value("level"),occasion:value("occasion"),age:value("age"),movement:movement.value.trim(),clean:clean.checked};}
+  function value(id){return !controls[id]||controls[id].value==="Any"?"":controls[id].value;}
+  function criteria(){return {style:value("style"),energy:value("energy"),level:value("level"),occasion:value("occasion"),age:value("age"),purpose:value("purpose"),movement:movement.value.trim(),clean:clean.checked};}
   function render(){
     const c=criteria(),q=query.value.trim(),d=era.value;
     const root=document.createElement("section");root.setAttribute("aria-label","Smart music recommendations");
-    addText(root,"h2",c.style?c.style+" Recommendations":"Recommendations by Dance Style");
+    addText(root,"h2",c.style?genre+" · "+c.style+" Recommendations":genre+" Recommendations");
     let results=songs.map((s,i)=>({s,i})).filter(({s})=>
       (!q||q.trim().split(/\s+/).every(t=>contains(s.slice(0,7).join(" "),t)))&&
-      contains(s[5],c.movement)&&(!c.style||s[0]===c.style)&&(!d||s[3]&&Math.floor(s[3]/10)*10===Number(d))&&
+      contains(s[5],c.movement)&&contains(s[5],c.purpose)&&(!c.style||s[0]===c.style)&&(!d||s[3]&&Math.floor(s[3]/10)*10===Number(d))&&
       (!c.energy||s[4]===c.energy)&&(!c.level||s[6]===c.level)&&(!c.clean||s[7]!=="Screen recording"));
     addText(root,"p",results.length+" curated match"+(results.length===1?"":"es"));
     if(c.occasion||c.age)addText(root,"small","Season and age selections are used for external searches only. Curated tracks have not been screened for age or occasion.");
@@ -268,7 +767,7 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
     for(const style of styles){
       const group=results.filter(({s})=>s[0]===style);if(!group.length)continue;
       if(c.style){for(const {s,i} of group)card(root,s,i);continue;}
-      const details=document.createElement("details");details.className="music-style-group";details.open=!!(q||d||c.movement||c.energy||c.level);
+      const details=document.createElement("details");details.className="music-style-group";details.open=genre !== "Hip-Hop" || !!(q||d||c.movement||c.energy||c.level||c.purpose);
       addText(details,"summary",style+" ("+group.length+")");
       for(const {s,i} of group)card(details,s,i);root.append(details);
     }
@@ -277,4 +776,5 @@ window.createMusicRecommendations = function({form,content,query,era,addText}) {
   drawFavorites();
   return {render,criteria,controls,movement,clean};
 };
+
 

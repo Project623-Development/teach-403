@@ -76,19 +76,19 @@ function openEditor(config) {
     addText(form, "p", "Enter each week on a new line, starting with Week 1, Week 2, and so on.");
   }
   const isClasses=view === "classes";
+  const isChoreography=view === "choreography";
+  const choreo=window.TeachChoreography;
+  if(isChoreography){fields[2].required=false;fields[2].placeholder="Optional if you record a video"; }
+  const videoEditor=isChoreography?choreo.editor(form):null;
   const schedule=window.CrewSchedule;
-  let selectedDate="", calendarMonth=schedule.today().slice(0,7), editingDate=null;
-  let repeat, repeatDays=[], until, recurrencePanel, calendar, calendarToggle, dateBanner, allButton;
+  let selectedDate="", editingDate=null;
+  let repeat, repeatDays=[], until, recurrencePanel, dateBanner, allButton;
   if(isClasses){
     const controls=document.createElement("section");
     controls.className="schedule-controls";
     form.before(controls);
-    calendarToggle=addText(controls,"button","Calendar");
-    calendarToggle.type="button"; calendarToggle.setAttribute("aria-expanded","false");
     allButton=addText(controls,"button","Show all classes"); allButton.type="button";
     dateBanner=addText(controls,"p","All saved classes · recurring sessions shown for the next 4 weeks");
-    calendar=document.createElement("section");calendar.className="schedule-calendar";calendar.hidden=true;controls.append(calendar);
-    calendarToggle.onclick=()=>{calendar.hidden=!calendar.hidden;calendarToggle.setAttribute("aria-expanded",String(!calendar.hidden));drawCalendar();};
     allButton.onclick=()=>{selectedDate="";clearEditor();render();};
     recurrencePanel=document.createElement("fieldset");recurrencePanel.className="schedule-recurrence";
     addText(recurrencePanel,"legend","Recurring schedule");
@@ -99,7 +99,8 @@ function openEditor(config) {
     const endLabel=addText(recurrencePanel,"label","Repeat until (optional)");
     until=document.createElement("input");until.type="date";endLabel.append(until);
     function updateRepeat(){dayGroup.hidden=endLabel.hidden=!repeat.checked;if(repeat.checked&&!repeatDays.some(c=>c.checked)&&schedule.validDate(fields[2].value))repeatDays[schedule.day(fields[2].value)].checked=true;}
-    repeat.onchange=updateRepeat;fields[2].addEventListener("change",updateRepeat);
+    repeat.onchange=updateRepeat;
+    fields[2].addEventListener("change",()=>{updateRepeat();if(!editing){selectedDate=schedule.validDate(fields[2].value)?fields[2].value:"";render();}});
     recurrencePanel.sync=updateRepeat;form.append(recurrencePanel);updateRepeat();
   }
   const saveButton = addText(form, "button", config.save);
@@ -113,6 +114,7 @@ function openEditor(config) {
     editing = null;
     editingDate = null;
     form.reset();
+    if(videoEditor)videoEditor.reset();
     if(isClasses){fields[2].disabled=false;fields[2].value=selectedDate;recurrencePanel.hidden=false;recurrencePanel.sync();}
     cancel.hidden = true;
     saveButton.textContent = config.save;
@@ -129,32 +131,16 @@ function openEditor(config) {
     }
   }
 
-  function drawCalendar(){
+  function updateDateBanner(){
     if(!isClasses)return;
-    calendar.replaceChildren();
     dateBanner.textContent=selectedDate?new Date(selectedDate+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · edit or add classes below":"All saved classes · recurring sessions shown for the next 4 weeks";
-    const nav=document.createElement("div");nav.className="calendar-nav";calendar.append(nav);
-    function moveMonth(delta){const d=new Date(calendarMonth+"-01T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+delta);calendarMonth=d.toISOString().slice(0,7);drawCalendar();}
-    const prev=addText(nav,"button","Previous");prev.type="button";prev.onclick=()=>moveMonth(-1);
-    addText(nav,"strong",new Date(calendarMonth+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"}));
-    const next=addText(nav,"button","Next");next.type="button";next.onclick=()=>moveMonth(1);
-    const grid=document.createElement("div");grid.className="calendar-grid";calendar.append(grid);
-    schedule.weekdays.forEach(d=>addText(grid,"span",d.slice(0,3)));
-    const first=calendarMonth+"-01";const start=schedule.day(first);
-    for(let i=0;i<start;i++)addText(grid,"span","");
-    for(let date=first;date.slice(0,7)===calendarMonth;date=schedule.plus(date,1)){
-      const count=schedule.sessions(entries,date).length;
-      const b=addText(grid,"button",date.slice(-2).replace(/^0/,"")+(count?" •"+count:""));b.type="button";
-      b.setAttribute("aria-label",date+(count?", "+count+" classes":""));b.setAttribute("aria-pressed",String(date===selectedDate));
-      if(date===schedule.today())b.classList.add("calendar-today");
-      const chosen=date;b.onclick=()=>{selectedDate=chosen;clearEditor();render();fields[0].focus();};
-    }
-    const todayButton=addText(calendar,"button","Today");todayButton.type="button";todayButton.onclick=()=>{selectedDate=schedule.today();calendarMonth=selectedDate.slice(0,7);clearEditor();render();};
   }
   function editEntry(entry,occurrence=false){
+    if(saveButton.disabled)return;
     editing=entry.id;editingDate=occurrence?entry.occurrenceDate:null;
     const source=occurrence?entry:entries.find(x=>x.id===entry.id);
     fields.forEach((field,index)=>{field.value=source.values[index];});
+    if(videoEditor)videoEditor.reset(source.videoId);
     if(isClasses){
       fields[2].disabled=occurrence;recurrencePanel.hidden=occurrence;
       repeat.checked=schedule.repeating(source);repeatDays.forEach((c,i)=>{c.checked=source.repeat?.days?.includes(i)||false;});until.value=source.repeat?.until||"";recurrencePanel.sync();
@@ -162,15 +148,17 @@ function openEditor(config) {
     cancel.hidden=false;saveButton.textContent=occurrence?"Update this date":"Update";fields[0].focus();
   }
   function render() {
+    choreo?.releaseSaved();
     content.replaceChildren();
-    if(isClasses)drawCalendar();
+    if(isClasses)updateDateBanner();
     const visible=isClasses?schedule.sessions(entries,selectedDate):entries;
-    if(isClasses&&!visible.length)addText(content,"p","No classes scheduled for this date. Add one above.");
+    if(isClasses&&!visible.length)addText(content,"p",selectedDate?"No classes scheduled for this date. Add one above.":"No classes saved. Add one above.");
     for (const entry of visible) {
       const card = document.createElement("article");
       addText(card, "h2", entry.values[0]);
       entry.values.slice(1).forEach((value, index) => {
         const [label,type] = config.fields[index + 1];
+        if(isChoreography&&!value)return;
         addText(card, "p", `${label}: ${type === "time" ? window.CrewClassLinks.formatTime(value) : value}`);
       });
       if(isClasses&&entry.recurring){
@@ -184,16 +172,26 @@ function openEditor(config) {
       }else{
         const edit=addText(card,"button","Edit");edit.type="button";edit.onclick=()=>editEntry(entry);
         const del=addText(card,"button","Delete");del.type="button";del.onclick=()=>{
-          if(!confirm(`Delete "${entry.values[0]}"?`))return;
-          if(persist(entries.filter(item=>item.id!==entry.id))){if(editing===entry.id)clearEditor();status.textContent="Deleted.";render();}
+          if(saveButton.disabled||!confirm(`Delete "${entry.values[0]}"?`))return;
+          if(persist(entries.filter(item=>item.id!==entry.id))){if(editing===entry.id)clearEditor();if(isChoreography&&entry.videoId)choreo.remove(entry.videoId).catch(()=>{});status.textContent="Deleted.";render();}
         };
+      }
+      if(isChoreography){
+        if(entry.videoId)choreo.savedVideo(card,entry.videoId);
+        choreo.assignments(card,entry,next=>{
+          if(saveButton.disabled)return;
+          if(persist(entries.map(x=>x.id===entry.id?{...x,assignments:next}:x))){status.textContent="Choreography assignments saved on this device.";render();}
+        });
       }
       if (view === "curriculum") {
         const assign = addText(card, "button", "Assign to Class");
         assign.type = "button";
         assign.onclick = () => window.CrewClassLinks.assignDialog({kind:"curriculum",itemId:entry.id,onSaved:()=>{status.textContent="Curriculum assigned to class."; }});
       }
-      if (view === "classes") window.CrewClassLinks.renderClass(card,entry,render,message=>{status.textContent=message;});
+      if (view === "classes") {
+        window.CrewClassLinks.renderClass(card,entry,render,message=>{status.textContent=message;});
+        choreo?.renderClass(card,entry);
+      }
       content.append(card);
     }
   }
@@ -209,11 +207,12 @@ function openEditor(config) {
   }
 
   cancel.onclick = clearEditor;
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
+    if(saveButton.disabled)return;
     const values = fields.map(field => field.value.trim());
-    if (values.some(value => !value)) {
-      status.textContent = "Fill in all fields.";
+    if (values.some((value,i) => !value && !(isChoreography&&i===2&&videoEditor.hasVideo()))) {
+      status.textContent = isChoreography?"Enter a routine name and song, plus written choreography or a video.":"Fill in all fields.";
       return;
     }
     if (view === "classes" && values[4] <= values[3]) {
@@ -227,12 +226,21 @@ function openEditor(config) {
       if(until.value&&until.value<values[2]){status.textContent="Repeat end date cannot be before the starting date.";return;}
       recurrence={days,until:until.value};
     }
+    const original=entries.find(entry=>entry.id===editing);
+    let videoId;
+    if(isChoreography){
+      saveButton.disabled=cancel.disabled=true;
+      try{videoId=await videoEditor.save();}
+      catch(err){status.textContent=err.message;return;}
+      finally{saveButton.disabled=cancel.disabled=false;}
+    }
     const next=editing?entries.map(entry=>{
       if(entry.id!==editing)return entry;
       if(editingDate)return {...entry,exceptions:{...entry.exceptions,[editingDate]:values}};
-      return {...entry,values,...(isClasses?{repeat:recurrence}:{} )};
-    }):[...entries,{id:crypto.randomUUID(),values,...(isClasses?{repeat:recurrence}:{} )}];
-    if (!persist(next)) return;
+      return {...entry,values,...(isClasses?{repeat:recurrence}:{} ),...(isChoreography?{videoId}: {})};
+    }):[...entries,{id:crypto.randomUUID(),values,...(isClasses?{repeat:recurrence}:{} ),...(isChoreography?{videoId,assignments:[]}: {})}];
+    if (!persist(next)) {if(isChoreography&&videoId&&videoId!==original?.videoId)choreo.remove(videoId).catch(()=>{});return;}
+    if(isChoreography&&original?.videoId&&original.videoId!==videoId)choreo.remove(original.videoId).catch(()=>{});
     const keepDate=isClasses?(selectedDate||values[2]):"";
     const keepStudio=isClasses?values[1]:"";
     const keepRepeat=!editing&&recurrence;
@@ -301,7 +309,7 @@ async function showAppleTracks(term, button, results, decade = "") {
 if (Object.hasOwn(tools, view)) {
   openEditor(tools[view]);
 } else if (view === "music") {
-  title.textContent = "Music Finder";
+  title.textContent = window.TEACH_GENRE + " Music Finder";
   form.hidden = false;
   const query = addField("Song, artist or style", "search");
   query.required = false;
@@ -311,18 +319,25 @@ if (Object.hasOwn(tools, view)) {
   era.name = "era";
   eraLabel.htmlFor = era.id;
   era.add(new Option("Any era", ""));
-  for (const decade of [1960, 1970, 1980, 1990, 2000, 2010, 2020]) {
+  for (const decade of [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]) {
     era.add(new Option(decade + "s", String(decade)));
   }
   eraLabel.append(era);
+  const quickConfirm = addText(form, "button", "Confirm Search");
+  quickConfirm.type = "submit";
   const rec = window.createMusicRecommendations({form, content, query, era, addText});
-  addText(form, "button", "Find music");
+  const fullConfirm = addText(form, "button", "Confirm Search");
+  fullConfirm.type = "submit";
+  content.tabIndex = -1;
+  content.hidden = true;
+  status.textContent = "Choose your search options, then tap Confirm Search.";
   function renderMusic() {
     const term = query.value.trim();
     const decade = era.value;
     const c = rec.criteria();
-    const baseTerm = [term, c.style, c.movement].filter(Boolean).join(" ") || window.TEACH_GENRE+" dance music";
+    const baseTerm = [window.TEACH_GENRE, term, c.style, c.movement, c.purpose].filter(Boolean).join(" ") + " dance music";
     const searchTerm = [baseTerm, decade ? decade + "s" : "", c.energy ? c.energy + " energy" : "", c.occasion, c.age ? c.age + " dance class" : "", c.clean ? "instrumental clean version" : ""].filter(Boolean).join(" ");
+    content.hidden = false;
     content.replaceChildren();
     rec.render();
     addText(content,"h2","Find more music");
@@ -341,12 +356,21 @@ if (Object.hasOwn(tools, view)) {
     appleResults.setAttribute("aria-label", "Apple Music tracks");
     appleResults.setAttribute("aria-live", "polite");
     content.append(appleResults);
-    appleButton.onclick = () => showAppleTracks(term && !c.style && !c.movement ? term : baseTerm, appleButton, appleResults, decade);
+    appleButton.onclick = () => showAppleTracks(term && !c.style && !c.movement && !c.purpose ? term : baseTerm, appleButton, appleResults, decade);
     status.textContent = "Preview tracks and check lyrics before using them in class.";
   }
-  form.onsubmit = event => {event.preventDefault();renderMusic();};
-  for (const control of [...Object.values(rec.controls), era, rec.clean]) control.addEventListener("change",renderMusic);
-  renderMusic();
+  form.onsubmit = event => {
+    event.preventDefault();
+    renderMusic();
+    content.focus({preventScroll:true});
+    content.scrollIntoView({behavior:"auto",block:"start"});
+  };
+  function markSearchPending(){
+    content.hidden = true;
+    status.textContent = "Search options changed. Tap Confirm Search to see matching songs.";
+  }
+  for (const control of [...Object.values(rec.controls), era, rec.clean]) control.addEventListener("change",markSearchPending);
+  for (const field of [query, rec.movement]) {field.addEventListener("input",markSearchPending);field.addEventListener("change",markSearchPending);}
 } else if (view === "culture" && window.TEACH_GENRE !== 'Hip-Hop') {
   const g=window.TEACH_GENRE, h=window.TEACH_HISTORY[g];
   title.textContent=window.TEACH_DANCE_LABEL+' History';
@@ -425,4 +449,7 @@ if (Object.hasOwn(tools, view)) {
 } else {
   status.textContent = "Choose a teaching tool from the dashboard.";
 }
+
+
+
 
