@@ -77,18 +77,14 @@ function openEditor(config) {
   }
   const isClasses=view === "classes";
   const schedule=window.CrewSchedule;
-  let selectedDate="", calendarMonth=schedule.today().slice(0,7), editingDate=null;
-  let repeat, repeatDays=[], until, recurrencePanel, calendar, calendarToggle, dateBanner, allButton;
+  let selectedDate="", editingDate=null;
+  let repeat, repeatDays=[], until, recurrencePanel, dateBanner, allButton;
   if(isClasses){
     const controls=document.createElement("section");
     controls.className="schedule-controls";
     form.before(controls);
-    calendarToggle=addText(controls,"button","Calendar");
-    calendarToggle.type="button"; calendarToggle.setAttribute("aria-expanded","false");
     allButton=addText(controls,"button","Show all classes"); allButton.type="button";
     dateBanner=addText(controls,"p","All saved classes · recurring sessions shown for the next 4 weeks");
-    calendar=document.createElement("section");calendar.className="schedule-calendar";calendar.hidden=true;controls.append(calendar);
-    calendarToggle.onclick=()=>{calendar.hidden=!calendar.hidden;calendarToggle.setAttribute("aria-expanded",String(!calendar.hidden));drawCalendar();};
     allButton.onclick=()=>{selectedDate="";clearEditor();render();};
     recurrencePanel=document.createElement("fieldset");recurrencePanel.className="schedule-recurrence";
     addText(recurrencePanel,"legend","Recurring schedule");
@@ -99,7 +95,8 @@ function openEditor(config) {
     const endLabel=addText(recurrencePanel,"label","Repeat until (optional)");
     until=document.createElement("input");until.type="date";endLabel.append(until);
     function updateRepeat(){dayGroup.hidden=endLabel.hidden=!repeat.checked;if(repeat.checked&&!repeatDays.some(c=>c.checked)&&schedule.validDate(fields[2].value))repeatDays[schedule.day(fields[2].value)].checked=true;}
-    repeat.onchange=updateRepeat;fields[2].addEventListener("change",updateRepeat);
+    repeat.onchange=updateRepeat;
+    fields[2].addEventListener("change",()=>{updateRepeat();if(!editing){selectedDate=schedule.validDate(fields[2].value)?fields[2].value:"";render();}});
     recurrencePanel.sync=updateRepeat;form.append(recurrencePanel);updateRepeat();
   }
   const saveButton = addText(form, "button", config.save);
@@ -129,27 +126,9 @@ function openEditor(config) {
     }
   }
 
-  function drawCalendar(){
+  function updateDateBanner(){
     if(!isClasses)return;
-    calendar.replaceChildren();
     dateBanner.textContent=selectedDate?new Date(selectedDate+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · edit or add classes below":"All saved classes · recurring sessions shown for the next 4 weeks";
-    const nav=document.createElement("div");nav.className="calendar-nav";calendar.append(nav);
-    function moveMonth(delta){const d=new Date(calendarMonth+"-01T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+delta);calendarMonth=d.toISOString().slice(0,7);drawCalendar();}
-    const prev=addText(nav,"button","Previous");prev.type="button";prev.onclick=()=>moveMonth(-1);
-    addText(nav,"strong",new Date(calendarMonth+"-01T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"}));
-    const next=addText(nav,"button","Next");next.type="button";next.onclick=()=>moveMonth(1);
-    const grid=document.createElement("div");grid.className="calendar-grid";calendar.append(grid);
-    schedule.weekdays.forEach(d=>addText(grid,"span",d.slice(0,3)));
-    const first=calendarMonth+"-01";const start=schedule.day(first);
-    for(let i=0;i<start;i++)addText(grid,"span","");
-    for(let date=first;date.slice(0,7)===calendarMonth;date=schedule.plus(date,1)){
-      const count=schedule.sessions(entries,date).length;
-      const b=addText(grid,"button",date.slice(-2).replace(/^0/,"")+(count?" •"+count:""));b.type="button";
-      b.setAttribute("aria-label",date+(count?", "+count+" classes":""));b.setAttribute("aria-pressed",String(date===selectedDate));
-      if(date===schedule.today())b.classList.add("calendar-today");
-      const chosen=date;b.onclick=()=>{selectedDate=chosen;clearEditor();render();fields[0].focus();};
-    }
-    const todayButton=addText(calendar,"button","Today");todayButton.type="button";todayButton.onclick=()=>{selectedDate=schedule.today();calendarMonth=selectedDate.slice(0,7);clearEditor();render();};
   }
   function editEntry(entry,occurrence=false){
     editing=entry.id;editingDate=occurrence?entry.occurrenceDate:null;
@@ -163,9 +142,9 @@ function openEditor(config) {
   }
   function render() {
     content.replaceChildren();
-    if(isClasses)drawCalendar();
+    if(isClasses)updateDateBanner();
     const visible=isClasses?schedule.sessions(entries,selectedDate):entries;
-    if(isClasses&&!visible.length)addText(content,"p","No classes scheduled for this date. Add one above.");
+    if(isClasses&&!visible.length)addText(content,"p",selectedDate?"No classes scheduled for this date. Add one above.":"No classes saved. Add one above.");
     for (const entry of visible) {
       const card = document.createElement("article");
       addText(card, "h2", entry.values[0]);
