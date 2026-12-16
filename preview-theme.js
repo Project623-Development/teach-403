@@ -6,7 +6,7 @@
     Pink: ["#ff59b9", "hue-rotate(276deg)"], Orange: ["#ff8c24", "hue-rotate(-20deg)"],
     Platinum: ["#c8ced8", "grayscale(1)"], USA: ["#ef4055", "hue-rotate(165deg)"]
   };
-  const logo = document.querySelector(".stage > .logo");
+  const logo = document.querySelector(".teach-opening > img, .teach-brand > img");
   const picker = document.getElementById("theme");
   function apply(name) {
     if (!Object.hasOwn(themes, name)) name = "Gold";
@@ -16,7 +16,10 @@
     root.style.setProperty("--accent", accent);
     root.style.setProperty("--gold", accent);
     root.style.setProperty("--tone", tone);
-    if (logo) logo.src = `crew-theme-${name.toLowerCase()}.webp`;
+    if (logo) {
+      logo.src = name === "USA" ? "teach-403-logo-usa-20261216.webp" : "teach-403-logo.webp";
+      logo.style.filter = name === "USA" ? "none" : "";
+    }
     if (picker) picker.value = name;
   }
   let current = "Gold";
