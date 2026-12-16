@@ -76,6 +76,10 @@ function openEditor(config) {
     addText(form, "p", "Enter each week on a new line, starting with Week 1, Week 2, and so on.");
   }
   const isClasses=view === "classes";
+  const isChoreography=view === "choreography";
+  const choreo=window.TeachChoreography;
+  if(isChoreography){fields[2].required=false;fields[2].placeholder="Optional if you record a video"; }
+  const videoEditor=isChoreography?choreo.editor(form):null;
   const schedule=window.CrewSchedule;
   let selectedDate="", editingDate=null;
   let repeat, repeatDays=[], until, recurrencePanel, dateBanner, allButton;
@@ -110,6 +114,7 @@ function openEditor(config) {
     editing = null;
     editingDate = null;
     form.reset();
+    if(videoEditor)videoEditor.reset();
     if(isClasses){fields[2].disabled=false;fields[2].value=selectedDate;recurrencePanel.hidden=false;recurrencePanel.sync();}
     cancel.hidden = true;
     saveButton.textContent = config.save;
@@ -131,9 +136,11 @@ function openEditor(config) {
     dateBanner.textContent=selectedDate?new Date(selectedDate+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · edit or add classes below":"All saved classes · recurring sessions shown for the next 4 weeks";
   }
   function editEntry(entry,occurrence=false){
+    if(saveButton.disabled)return;
     editing=entry.id;editingDate=occurrence?entry.occurrenceDate:null;
     const source=occurrence?entry:entries.find(x=>x.id===entry.id);
     fields.forEach((field,index)=>{field.value=source.values[index];});
+    if(videoEditor)videoEditor.reset(source.videoId);
     if(isClasses){
       fields[2].disabled=occurrence;recurrencePanel.hidden=occurrence;
       repeat.checked=schedule.repeating(source);repeatDays.forEach((c,i)=>{c.checked=source.repeat?.days?.includes(i)||false;});until.value=source.repeat?.until||"";recurrencePanel.sync();
@@ -141,6 +148,7 @@ function openEditor(config) {
     cancel.hidden=false;saveButton.textContent=occurrence?"Update this date":"Update";fields[0].focus();
   }
   function render() {
+    choreo?.releaseSaved();
     content.replaceChildren();
     if(isClasses)updateDateBanner();
     const visible=isClasses?schedule.sessions(entries,selectedDate):entries;
@@ -150,6 +158,7 @@ function openEditor(config) {
       addText(card, "h2", entry.values[0]);
       entry.values.slice(1).forEach((value, index) => {
         const [label,type] = config.fields[index + 1];
+        if(isChoreography&&!value)return;
         addText(card, "p", `${label}: ${type === "time" ? window.CrewClassLinks.formatTime(value) : value}`);
       });
       if(isClasses&&entry.recurring){
@@ -163,16 +172,26 @@ function openEditor(config) {
       }else{
         const edit=addText(card,"button","Edit");edit.type="button";edit.onclick=()=>editEntry(entry);
         const del=addText(card,"button","Delete");del.type="button";del.onclick=()=>{
-          if(!confirm(`Delete "${entry.values[0]}"?`))return;
-          if(persist(entries.filter(item=>item.id!==entry.id))){if(editing===entry.id)clearEditor();status.textContent="Deleted.";render();}
+          if(saveButton.disabled||!confirm(`Delete "${entry.values[0]}"?`))return;
+          if(persist(entries.filter(item=>item.id!==entry.id))){if(editing===entry.id)clearEditor();if(isChoreography&&entry.videoId)choreo.remove(entry.videoId).catch(()=>{});status.textContent="Deleted.";render();}
         };
+      }
+      if(isChoreography){
+        if(entry.videoId)choreo.savedVideo(card,entry.videoId);
+        choreo.assignments(card,entry,next=>{
+          if(saveButton.disabled)return;
+          if(persist(entries.map(x=>x.id===entry.id?{...x,assignments:next}:x))){status.textContent="Choreography assignments saved on this device.";render();}
+        });
       }
       if (view === "curriculum") {
         const assign = addText(card, "button", "Assign to Class");
         assign.type = "button";
         assign.onclick = () => window.CrewClassLinks.assignDialog({kind:"curriculum",itemId:entry.id,onSaved:()=>{status.textContent="Curriculum assigned to class."; }});
       }
-      if (view === "classes") window.CrewClassLinks.renderClass(card,entry,render,message=>{status.textContent=message;});
+      if (view === "classes") {
+        window.CrewClassLinks.renderClass(card,entry,render,message=>{status.textContent=message;});
+        choreo?.renderClass(card,entry);
+      }
       content.append(card);
     }
   }
@@ -188,11 +207,12 @@ function openEditor(config) {
   }
 
   cancel.onclick = clearEditor;
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
+    if(saveButton.disabled)return;
     const values = fields.map(field => field.value.trim());
-    if (values.some(value => !value)) {
-      status.textContent = "Fill in all fields.";
+    if (values.some((value,i) => !value && !(isChoreography&&i===2&&videoEditor.hasVideo()))) {
+      status.textContent = isChoreography?"Enter a routine name and song, plus written choreography or a video.":"Fill in all fields.";
       return;
     }
     if (view === "classes" && values[4] <= values[3]) {
@@ -206,12 +226,21 @@ function openEditor(config) {
       if(until.value&&until.value<values[2]){status.textContent="Repeat end date cannot be before the starting date.";return;}
       recurrence={days,until:until.value};
     }
+    const original=entries.find(entry=>entry.id===editing);
+    let videoId;
+    if(isChoreography){
+      saveButton.disabled=cancel.disabled=true;
+      try{videoId=await videoEditor.save();}
+      catch(err){status.textContent=err.message;return;}
+      finally{saveButton.disabled=cancel.disabled=false;}
+    }
     const next=editing?entries.map(entry=>{
       if(entry.id!==editing)return entry;
       if(editingDate)return {...entry,exceptions:{...entry.exceptions,[editingDate]:values}};
-      return {...entry,values,...(isClasses?{repeat:recurrence}:{} )};
-    }):[...entries,{id:crypto.randomUUID(),values,...(isClasses?{repeat:recurrence}:{} )}];
-    if (!persist(next)) return;
+      return {...entry,values,...(isClasses?{repeat:recurrence}:{} ),...(isChoreography?{videoId}: {})};
+    }):[...entries,{id:crypto.randomUUID(),values,...(isClasses?{repeat:recurrence}:{} ),...(isChoreography?{videoId,assignments:[]}: {})}];
+    if (!persist(next)) {if(isChoreography&&videoId&&videoId!==original?.videoId)choreo.remove(videoId).catch(()=>{});return;}
+    if(isChoreography&&original?.videoId&&original.videoId!==videoId)choreo.remove(original.videoId).catch(()=>{});
     const keepDate=isClasses?(selectedDate||values[2]):"";
     const keepStudio=isClasses?values[1]:"";
     const keepRepeat=!editing&&recurrence;
@@ -420,6 +449,7 @@ if (Object.hasOwn(tools, view)) {
 } else {
   status.textContent = "Choose a teaching tool from the dashboard.";
 }
+
 
 
 
