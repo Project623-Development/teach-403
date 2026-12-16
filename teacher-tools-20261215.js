@@ -120,6 +120,46 @@ function openEditor(config) {
     saveButton.textContent = config.save;
   }
 
+  // A successful save is the only place this dialog is shown. No HTML is injected.
+  function classNotice(saved, values, wasEditing=false) {
+    const dialog=document.createElement("dialog");
+    dialog.className="schedule-save-dialog";
+    dialog.setAttribute("aria-labelledby","schedule-save-heading");
+    const heading=addText(dialog,"h2",saved?(wasEditing?"Schedule updated!":"Congratulations! Your schedule is saved!"):"Class already scheduled");
+    heading.id="schedule-save-heading";
+    addText(dialog,"p",saved?"Your class has been saved on this device.":"This class is already in your schedule. No duplicate was added.");
+    addText(dialog,"p",values[0]+" · "+values[1]);
+    addText(dialog,"p",new Date(values[2]+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · "+window.CrewClassLinks.formatTime(values[3])+" – "+window.CrewClassLinks.formatTime(values[4]));
+    const viewSaved=addText(dialog,"button","View saved classes");viewSaved.type="button";
+    const another=addText(dialog,"button",saved?"Add another class":"Return to form");another.type="button";another.className="schedule-dialog-secondary";
+    viewSaved.onclick=()=>{dialog.close();content.scrollIntoView({behavior:"smooth",block:"start"});content.setAttribute("tabindex","-1");content.focus({preventScroll:true});};
+    another.onclick=()=>{dialog.close();fields[0].focus();};
+    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    document.body.append(dialog);dialog.showModal();
+  }
+  function classMatches(a,b){
+    const normalize=value=>String(value||"").trim().replace(/\s+/g," ").toLowerCase();
+    return normalize(a[0])===normalize(b[0])&&normalize(a[1])===normalize(b[1])&&a[3]===b[3]&&a[4]===b[4];
+  }
+  function duplicateClass(values, recurrence){
+    return entries.some(entry=>{
+      if(entry.id===editing)return false;
+      const existing=schedule.onDate(entry,values[2]);
+      if(existing&&classMatches(existing.values,values))return true;
+      if(!recurrence||!classMatches(entry.values,values))return false;
+      // Also reject an existing one-time class covered by the new repeat schedule.
+      if(!schedule.repeating(entry))return entry.values[2]>=values[2]&&(!recurrence.until||entry.values[2]<=recurrence.until)&&recurrence.days.includes(schedule.day(entry.values[2]));
+      // Identical weekly series with different start dates can still overlap.
+      const days=recurrence.days.filter(d=>entry.repeat.days.includes(d));
+      if(!days.length)return false;
+      const start=entry.values[2]>values[2]?entry.values[2]:values[2];
+      const ends=[recurrence.until,entry.repeat.until].filter(Boolean).sort();
+      const end=ends[0];
+      for(let i=0;i<7;i++){const date=schedule.plus(start,i);if((!end||date<=end)&&days.includes(schedule.day(date)))return true;}
+      return false;
+    });
+  }
+
   function persist(next) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -226,6 +266,12 @@ function openEditor(config) {
       if(until.value&&until.value<values[2]){status.textContent="Repeat end date cannot be before the starting date.";return;}
       recurrence={days,until:until.value};
     }
+    if(isClasses&&duplicateClass(values,recurrence)){
+      status.textContent="This class is already scheduled. No duplicate was added.";
+      classNotice(false,values);
+      return;
+    }
+    const wasEditing=Boolean(editing);
     const original=entries.find(entry=>entry.id===editing);
     let videoId;
     if(isChoreography){
@@ -244,10 +290,11 @@ function openEditor(config) {
     const keepDate=isClasses?(selectedDate||values[2]):"";
     const keepStudio=isClasses?values[1]:"";
     const keepRepeat=!editing&&recurrence;
-    status.textContent = "Saved on this device.";
+    status.textContent = isClasses?(wasEditing?"Schedule updated successfully.":"Congratulations! Your schedule is saved."):"Saved on this device.";
     clearEditor();
     if(isClasses){fields[2].value=keepDate;fields[1].value=keepStudio;if(keepRepeat){repeat.checked=true;repeatDays.forEach((c,i)=>c.checked=keepRepeat.days.includes(i));until.value=keepRepeat.until;recurrencePanel.sync();}}
     render();
+    if(isClasses)classNotice(true,values,wasEditing);
   };
 }
 
@@ -449,6 +496,7 @@ if (Object.hasOwn(tools, view)) {
 } else {
   status.textContent = "Choose a teaching tool from the dashboard.";
 }
+
 
 
 
